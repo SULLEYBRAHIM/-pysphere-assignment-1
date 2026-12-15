@@ -44,6 +44,12 @@ final class PaymentService extends Service
             if ($o['campaign_status'] !== 'active') {
                 throw new DomainException('The campaign is closed. Reopen it before recording payments.');
             }
+            $existing = $this->db->one('SELECT receipt_no, status FROM payments WHERE reference_no = ?', [$d['reference_no']]);
+            if ($existing) {
+                throw new DomainException('Reference ' . $d['reference_no'] . ' is already on file'
+                    . ($existing['receipt_no'] ? ' (receipt ' . $existing['receipt_no'] . ')' : ' (' . $existing['status'] . ')')
+                    . '. Each MoMo ID, slip or cash book number can be used once.');
+            }
             $pos = $this->app->service(CampaignService::class)->position($d['obligation_id']);
             if ($d['amount'] > $pos['outstanding']) {
                 throw new DomainException('The amount exceeds the outstanding balance of ' . money(Money::toDecimal($pos['outstanding'])) . ' (pending payments included).');

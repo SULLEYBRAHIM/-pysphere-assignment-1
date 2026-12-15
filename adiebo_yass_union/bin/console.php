@@ -69,7 +69,7 @@ try {
                 break;
             }
             $accounts = $app->service(DemoSeeder::class)->run();
-            echo "Demo data created. Accounts (all must change password on first sign-in except admin):\n";
+            echo "Demo data created. Demo accounts (password change not forced, test use only):\n";
             foreach ($accounts as $u => $p) {
                 printf("  %-12s %s\n", $u, $p);
             }

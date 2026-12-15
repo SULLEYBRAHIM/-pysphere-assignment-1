@@ -1,0 +1,38 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9eef5; font: 13.5px/1.5 "Segoe UI", Arial, sans-serif; color: #142235; }
+.actions { max-width: 860px; margin: 18px auto; display: flex; gap: 10px; }
+.actions button, .actions a { padding: 9px 16px; background: #0d2c51; color: #fff; border: 0; border-radius: 7px; text-decoration: none; cursor: pointer; font: inherit; font-weight: 600; }
+.actions a { background: #fff; color: #0d2c51; border: 1px solid #c9d4e2; }
+.paper { position: relative; isolation: isolate; max-width: 860px; margin: 0 auto 30px; background: #fff; border-radius: 6px; padding: 34px 42px; box-shadow: 0 6px 24px rgb(13 44 81 / 14%); overflow: hidden; }
+.paper::before { content: ""; position: absolute; inset: 140px 0 80px; z-index: -1; background: url("adiebo-yass-watermark.png") center / 62% auto no-repeat; }
+.letterhead { display: flex; gap: 18px; align-items: center; border-bottom: 3px solid #bb8a2e; padding-bottom: 14px; }
+.letterhead img { object-fit: contain; }
+.letterhead h1 { font: 700 26px Georgia, serif; color: #0d2c51; margin: 0; }
+.letterhead .motto { color: #7e1830; font-style: italic; font-weight: 600; margin: 2px 0; }
+.letterhead .contact { color: #4a5b70; margin: 0; font-size: 12px; }
+.doc-title { text-align: center; text-transform: uppercase; letter-spacing: .12em; font-size: 15px; color: #0d2c51; margin: 22px 0 18px; padding: 8px; border-top: 1px solid #dbe3ed; border-bottom: 1px solid #dbe3ed; }
+.meta { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; background: rgb(255 255 255 / 85%); }
+th, td { padding: 7px 9px; border-bottom: 1px solid #dbe3ed; text-align: left; }
+th { background: #eef3f9; color: #0d2c51; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+tfoot td { font-weight: 700; border-top: 2px solid #0d2c51; }
+dl.receipt { display: grid; grid-template-columns: 190px 1fr; margin: 0; border: 1px solid #dbe3ed; border-radius: 6px; background: rgb(255 255 255 / 85%); }
+dl.receipt dt, dl.receipt dd { margin: 0; padding: 10px 14px; border-bottom: 1px solid #e5ebf2; }
+dl.receipt dt { color: #4a5b70; }
+dl.receipt dd { font-weight: 600; }
+.amount-box { display: flex; justify-content: space-between; align-items: center; background: #f7efdf; border-left: 5px solid #bb8a2e; padding: 14px 18px; margin: 18px 0; font-size: 20px; font-weight: 700; }
+.words { font-style: italic; color: #4a5b70; margin-top: -8px; }
+.signatures { display: flex; justify-content: space-between; gap: 40px; margin-top: 60px; }
+.signatures div { flex: 1; border-top: 1px dashed #0d2c51; text-align: center; padding-top: 8px; font-size: 12px; }
+.note { color: #4a5b70; font-size: 11.5px; margin-top: 18px; }
+.stamp { display: inline-block; border: 2px solid #1d6b45; color: #1d6b45; padding: 3px 12px; border-radius: 6px; font-weight: 700; letter-spacing: .1em; transform: rotate(-4deg); }
+.doc-footer { display: flex; justify-content: space-between; border-top: 1px solid #dbe3ed; margin-top: 40px; padding-top: 10px; color: #6b7c90; font-size: 11px; }
+h3 { color: #0d2c51; margin: 20px 0 8px; font-size: 14px; }
+@page { size: A4; margin: 12mm; }
+@media print {
+    body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .actions { display: none; }
+    .paper { box-shadow: none; max-width: none; margin: 0; padding: 0; border-radius: 0; }
+}
+.stamp.void { border-color: #9b2226; color: #9b2226; }

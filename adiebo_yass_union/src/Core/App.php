@@ -55,7 +55,17 @@ final class App
 
         try {
             try {
-                $this->boot();
+                try {
+                    $this->boot();
+                } catch (PDOException $e) {
+                    // Fresh XAMPP install: let the local setup wizard create the database.
+                    if (str_contains($e->getMessage(), 'Unknown database') && $this->webSetupAllowed()) {
+                        Migrator::createDatabase($this->config['db']);
+                        $this->boot();
+                    } else {
+                        throw $e;
+                    }
+                }
             } catch (PDOException $e) {
                 $this->logError($e);
                 http_response_code(503);
@@ -205,6 +215,13 @@ final class App
         }
         $line = sprintf("[%s] %s: %s in %s:%d\n", date('c'), $e::class, $e->getMessage(), $e->getFile(), $e->getLine());
         @file_put_contents($dir . '/app-' . date('Y-m') . '.log', $line, FILE_APPEND | LOCK_EX);
+    }
+
+    /** The browser setup wizard is only offered on this computer and when enabled in config. */
+    public function webSetupAllowed(): bool
+    {
+        $ip = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+        return (bool) ($this->config['app']['allow_web_setup'] ?? false) && in_array($ip, ['127.0.0.1', '::1'], true);
     }
 
     public function isInstalled(): bool

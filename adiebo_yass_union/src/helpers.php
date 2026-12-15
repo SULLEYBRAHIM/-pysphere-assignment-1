@@ -15,12 +15,15 @@ function url(string $route = 'dashboard', array $params = []): string
 {
     $query = $route === '' ? $params : ['r' => $route] + $params;
     $query = array_filter($query, static fn ($v) => $v !== null && $v !== '');
-    return 'index.php' . ($query ? '?' . http_build_query($query) : '');
+    return 'index.php' . ($query ? '?' . str_replace('%2F', '/', http_build_query($query)) : '');
 }
 
+/** CSRF token plus the page to return to if the submission fails validation. */
 function csrf_field(): string
 {
-    return '<input type="hidden" name="_token" value="' . e(Csrf::token()) . '">';
+    $back = 'index.php' . (empty($_SERVER['QUERY_STRING']) ? '' : '?' . $_SERVER['QUERY_STRING']);
+    return '<input type="hidden" name="_token" value="' . e(Csrf::token()) . '">'
+        . '<input type="hidden" name="_back" value="' . e($back) . '">';
 }
 
 function money(mixed $amount, bool $symbol = true): string
@@ -67,7 +70,7 @@ function status_badge(string $status): string
         'pending' => 'warn', 'scheduled' => 'info', 'excused' => 'info', 'fair' => 'warn',
         'rejected' => 'bad', 'reversed' => 'bad', 'inactive' => 'muted', 'closed' => 'muted',
         'cancelled' => 'muted', 'absent' => 'bad', 'waived' => 'muted', 'deceased' => 'muted',
-        'unmatched' => 'warn', 'poor' => 'bad', 'disposed' => 'muted', 'locked' => 'bad',
+        'unmatched' => 'warn', 'balanced' => 'ok', 'unbalanced' => 'bad', 'poor' => 'bad', 'disposed' => 'muted', 'locked' => 'bad',
     ];
     $class = $map[$status] ?? 'muted';
     return '<span class="badge badge-' . $class . '">' . e(ucfirst(str_replace('_', ' ', $status))) . '</span>';
@@ -76,4 +79,40 @@ function status_badge(string $status): string
 function role_label(string $role): string
 {
     return \Ayu\Core\Permissions::ROLES[$role] ?? ucfirst($role);
+}
+
+/** Amount in words for receipts, e.g. "One thousand two hundred Ghana cedis and fifty pesewas". */
+function amount_in_words(mixed $decimal): string
+{
+    $p = Money::toPesewas($decimal);
+    $cedis = intdiv(abs($p), 100);
+    $pesewas = abs($p) % 100;
+    $text = ucfirst(number_words($cedis)) . ' Ghana cedi' . ($cedis === 1 ? '' : 's');
+    if ($pesewas) {
+        $text .= ' and ' . number_words($pesewas) . ' pesewa' . ($pesewas === 1 ? '' : 's');
+    }
+    return $text . ' only';
+}
+
+function number_words(int $n): string
+{
+    $ones = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+        'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+    $tens = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+    if ($n < 20) {
+        return $ones[$n];
+    }
+    if ($n < 100) {
+        return $tens[intdiv($n, 10)] . ($n % 10 ? '-' . $ones[$n % 10] : '');
+    }
+    if ($n < 1000) {
+        return $ones[intdiv($n, 100)] . ' hundred' . ($n % 100 ? ' and ' . number_words($n % 100) : '');
+    }
+    foreach ([1_000_000_000 => 'billion', 1_000_000 => 'million', 1000 => 'thousand'] as $unit => $word) {
+        if ($n >= $unit) {
+            $rest = $n % $unit;
+            return number_words(intdiv($n, $unit)) . " $word" . ($rest ? ($rest < 100 ? ' and ' : ' ') . number_words($rest) : '');
+        }
+    }
+    return (string) $n;
 }

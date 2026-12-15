@@ -1,0 +1,10 @@
+# Only public/ is meant to be reached from the browser.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^$ public/ [R=302,L]
+    RewriteRule ^(src|views|database|storage|bin|tests)(/|$) - [F,L]
+</IfModule>
+<FilesMatch "^(config\.php|config\.example\.php|.*\.sql|.*\.md|\.gitignore)$">
+    Require all denied
+</FilesMatch>

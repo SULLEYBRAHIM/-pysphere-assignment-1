@@ -171,6 +171,7 @@ test('confirmation issues a receipt and posts a balanced entry', function () use
     trialBalanced($app);
 });
 test('a confirmed payment cannot be confirmed twice', fn () => throws(fn () => $payments->confirm($p1, $president), 'no longer pending'));
+test('a reference already on file is refused with the receipt number', fn () => throws(fn () => $payments->record(['obligation_id' => $ob($monthly, $m[1]), 'amount' => 100, 'method' => 'cash', 'reference_no' => 'R1', 'paid_on' => date('Y-m-d')], $treasurer), 'already on file (receipt'));
 test('rejection needs a reason and frees the balance', function () use ($payments, $president, $treasurer, $ob, $m, &$monthly, $campaigns) {
     $pid = $payments->record(['obligation_id' => $ob($monthly, $m[1]), 'amount' => 5000, 'method' => 'momo', 'reference_no' => 'R5', 'paid_on' => date('Y-m-d')], $treasurer);
     throws(fn () => $payments->reject($pid, '', $president), 'Explain');

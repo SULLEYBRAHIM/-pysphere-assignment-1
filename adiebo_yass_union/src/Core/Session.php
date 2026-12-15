@@ -54,7 +54,7 @@ final class Session
 
     public static function rememberInput(array $input): void
     {
-        unset($input['_token'], $input['password'], $input['current_password'], $input['new_password'], $input['confirm_password']);
+        unset($input['_token'], $input['_back'], $input['password'], $input['current_password'], $input['new_password'], $input['confirm_password']);
         $_SESSION['_old'] = $input;
     }
 
