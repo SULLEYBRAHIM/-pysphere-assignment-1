@@ -1,7 +1,7 @@
 <?php $a = $edit ?? []; $v = fn ($k, $d = '') => old($k, (string) ($a[$k] ?? $d)); ?>
 <div class="page-head"><div><h1>Asset register</h1><p>Union property, where it is kept and who is responsible. Value of assets in use: <strong><?= e(money($total)) ?></strong>.</p></div></div>
 <?php if ($auth->can('assets.manage')): ?>
-<details class="panel"<?= $edit || old('name') !== '' ? ' open' : '' ?>><summary><?= $edit ? 'Edit ' . e($edit['name']) : 'Add an asset' ?></summary><div>
+<details class="panel" id="new"<?= $edit || old('name') !== '' ? ' open' : '' ?>><summary><?= $edit ? 'Edit ' . e($edit['name']) : 'Add an asset' ?></summary><div>
     <form method="post" action="<?= e(url($edit ? 'assets/update' : 'assets/store')) ?>"><?= csrf_field() ?>
         <?php if ($edit): ?><input type="hidden" name="id" value="<?= (int) $edit['id'] ?>"><?php endif; ?>
         <div class="form-grid">

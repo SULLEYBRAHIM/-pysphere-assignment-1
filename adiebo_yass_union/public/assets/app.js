@@ -9,14 +9,69 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.querySelectorAll('[data-print]').forEach((btn) => btn.addEventListener('click', () => window.print()));
 
+    // Sidebar: on wide screens the menu button hides or shows it and the choice is remembered;
+    // on phones it slides over the page and closes on the backdrop, the close button or Escape.
+    const store = {
+        get: (k) => { try { return localStorage.getItem(k); } catch { return null; } },
+        set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* storage blocked */ } },
+    };
     const toggle = document.querySelector('[data-toggle-nav]');
     const sidebar = document.getElementById('sidebar');
+    const phone = window.matchMedia('(max-width: 860px)');
+    const isOpen = () => (phone.matches ? sidebar.classList.contains('open') : !document.body.classList.contains('nav-hidden'));
+    const setNav = (open, remember) => {
+        if (!sidebar) return;
+        if (phone.matches) {
+            sidebar.classList.toggle('open', open);
+        } else {
+            document.body.classList.toggle('nav-hidden', !open);
+            if (remember) store.set('ayu-nav', open ? 'shown' : 'hidden');
+        }
+        toggle?.setAttribute('aria-expanded', String(open));
+    };
+    const reset = () => {
+        sidebar?.classList.remove('open');
+        document.body.classList.toggle('nav-hidden', !phone.matches && store.get('ayu-nav') === 'hidden');
+        toggle?.setAttribute('aria-expanded', String(isOpen()));
+    };
     if (toggle && sidebar) {
-        toggle.addEventListener('click', () => {
-            const open = sidebar.classList.toggle('open');
-            toggle.setAttribute('aria-expanded', String(open));
+        reset();
+        toggle.addEventListener('click', () => setNav(!isOpen(), true));
+        document.querySelectorAll('[data-close-nav]').forEach((el) => el.addEventListener('click', () => { setNav(false, true); toggle.focus(); }));
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && phone.matches && isOpen()) { setNav(false); toggle.focus(); }
         });
+        phone.addEventListener('change', reset);
+        sidebar.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => { if (phone.matches) setNav(false); }));
     }
+
+    // Section dropdowns: the current page's list starts open; lists the user opens stay open.
+    const opened = new Set((store.get('ayu-nav-open') || '').split(',').filter(Boolean));
+    document.querySelectorAll('[data-nav-item]').forEach((item) => {
+        const button = item.querySelector('.nav-sub-toggle');
+        const list = item.querySelector('.nav-sub');
+        const show = (open) => {
+            item.classList.toggle('open', open);
+            list.hidden = !open;
+            button.setAttribute('aria-expanded', String(open));
+        };
+        if (opened.has(item.dataset.navItem)) show(true);
+        button.addEventListener('click', () => {
+            const open = button.getAttribute('aria-expanded') !== 'true';
+            show(open);
+            if (open) opened.add(item.dataset.navItem); else opened.delete(item.dataset.navItem);
+            store.set('ayu-nav-open', [...opened].join(','));
+        });
+    });
+
+    // A link to a collapsed form (#new) opens it.
+    const openTarget = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const target = id && document.getElementById(id);
+        if (target instanceof HTMLDetailsElement) target.open = true;
+    };
+    openTarget();
+    window.addEventListener('hashchange', openTarget);
 
     // Show fields only relevant to the chosen option: <div data-show-when="category=monthly">
     document.querySelectorAll('[data-show-when]').forEach((el) => {

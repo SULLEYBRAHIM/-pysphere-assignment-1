@@ -3,7 +3,7 @@
     <div><h1>Contribution campaigns</h1><p>Each campaign charges members or households according to the union's contribution policy.</p></div>
 </div>
 <?php if ($auth->can('campaigns.manage')): ?>
-<details class="panel"<?= old('category') !== '' ? ' open' : '' ?>>
+<details class="panel" id="new"<?= old('category') !== '' ? ' open' : '' ?>>
     <summary>Start a new campaign</summary>
     <div>
     <div class="callout">

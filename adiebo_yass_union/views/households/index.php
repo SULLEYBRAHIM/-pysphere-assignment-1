@@ -2,7 +2,7 @@
     <div><h1>Households</h1><p>Project levies are charged once per active household.</p></div>
 </div>
 <?php if ($auth->can('households.manage')): ?>
-<details class="panel"<?= old('name') !== '' ? ' open' : '' ?>>
+<details class="panel" id="new"<?= old('name') !== '' ? ' open' : '' ?>>
     <summary>Add a household</summary>
     <div>
     <form method="post" action="<?= e(url('households/store')) ?>">

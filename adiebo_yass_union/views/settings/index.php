@@ -1,6 +1,6 @@
 <div class="page-head"><div><h1>Settings</h1><p>Organisation details and contribution policy. Changes are recorded in the audit trail.</p></div></div>
 <div class="split">
-<section class="card">
+<section class="card" id="organisation">
     <h2>Organisation and policy</h2>
     <form method="post" action="<?= e(url('settings/update')) ?>"><?= csrf_field() ?>
         <div class="form-grid">
@@ -19,7 +19,7 @@
     </form>
 </section>
 <aside>
-<section class="card">
+<section class="card" id="rates">
     <h2>Monthly savings rate</h2>
     <p class="muted">Each monthly savings campaign charges the rate in effect for its month. A new rate cannot be back-dated over months that already have campaigns.</p>
     <form method="post" action="<?= e(url('settings/rates/store')) ?>" class="stack"><?= csrf_field() ?>
@@ -33,7 +33,7 @@
     <ul class="tasks"><?php foreach ($rates as $r): ?><li><span><?= e(money($r['amount'])) ?> from <?= e(date('F Y', strtotime($r['effective_from']))) ?><?= $r['notes'] ? '<br><small class="muted">' . e($r['notes']) . '</small>' : '' ?></span><small><?= e($r['full_name']) ?></small></li><?php endforeach; ?></ul>
     <?php if (!$rates): ?><p class="flash flash-warning">No rate set. Monthly savings campaigns cannot be created until one exists.</p><?php endif; ?>
 </section>
-<section class="card">
+<section class="card" id="funds">
     <h2>Funds and ledger accounts</h2>
     <ul class="tasks"><?php foreach ($funds as $f): ?><li><span><strong><?= e($f['name']) ?></strong><br><small class="muted">Receipts credit <?= e($f['credit_account_code'] . ' ' . $f['credit_name']) ?>; spending debits <?= e($f['expense_account_code'] . ' ' . $f['expense_name']) ?></small></span></li><?php endforeach; ?></ul>
 </section>

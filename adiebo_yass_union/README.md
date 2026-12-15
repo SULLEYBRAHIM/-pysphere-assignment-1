@@ -1,6 +1,6 @@
 # Adiebo Yass Union management system
 
-Version 2.0.0. A web application for running the union's membership, contributions, welfare, expenses, bank reconciliation, meetings and records. It runs on a stock XAMPP install: PHP 8.1 or newer and MySQL or MariaDB. There is no Composer step and no build step.
+Version 2.1.0. A web application for running the union's membership, contributions, welfare, expenses, bank reconciliation, meetings and records. It runs on a stock XAMPP install: PHP 8.1 or newer and MySQL or MariaDB. There is no Composer step and no build step.
 
 ## Installing on XAMPP
 

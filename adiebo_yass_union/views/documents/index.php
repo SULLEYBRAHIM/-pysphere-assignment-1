@@ -1,6 +1,6 @@
 <div class="page-head"><div><h1>Documents</h1><p>Minutes, the constitution, letters and financial records. Files are stored outside the public web folder and every download is logged.</p></div></div>
 <?php if ($auth->can('documents.manage')): ?>
-<details class="panel"><summary>Upload a document</summary><div>
+<details class="panel" id="new"><summary>Upload a document</summary><div>
     <form method="post" action="<?= e(url('documents/store')) ?>" enctype="multipart/form-data"><?= csrf_field() ?>
         <div class="form-grid">
             <label>Title<input name="title" required maxlength="180" value="<?= e(old('title')) ?>"></label>

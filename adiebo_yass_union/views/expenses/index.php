@@ -1,6 +1,6 @@
 <div class="page-head"><div><h1>Expenses</h1><p>Requests need <?= $required ?> approval<?= $required > 1 ? 's' : '' ?> from officers other than the requester. Whoever approves cannot also pay it out.</p></div></div>
 <?php if ($auth->can('expenses.request')): ?>
-<details class="panel"<?= old('payee') !== '' ? ' open' : '' ?>>
+<details class="panel" id="new"<?= old('payee') !== '' ? ' open' : '' ?>>
     <summary>New expense request</summary>
     <div>
     <form method="post" action="<?= e(url('expenses/store')) ?>"><?= csrf_field() ?>

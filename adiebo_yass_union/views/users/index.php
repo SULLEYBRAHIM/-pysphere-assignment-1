@@ -3,7 +3,7 @@
 <?php if ($secret): ?>
 <div class="flash flash-warning" role="alert">Temporary password for <strong><?= e($secret['username']) ?></strong>: <span class="secret"><?= e($secret['password']) ?></span><br>Copy it now and hand it over in person. It will not be shown again.</div>
 <?php endif; ?>
-<details class="panel"<?= $u || old('username') !== '' ? ' open' : '' ?>><summary><?= $u ? 'Edit ' . e($u['username']) : 'Create an account' ?></summary><div>
+<details class="panel" id="new"<?= $u || old('username') !== '' ? ' open' : '' ?>><summary><?= $u ? 'Edit ' . e($u['username']) : 'Create an account' ?></summary><div>
     <form method="post" action="<?= e(url($u ? 'users/update' : 'users/store')) ?>"><?= csrf_field() ?>
         <?php if ($u): ?><input type="hidden" name="id" value="<?= (int) $u['id'] ?>"><?php endif; ?>
         <div class="form-grid">
@@ -36,7 +36,7 @@
     <?php endforeach; ?>
     </tbody>
 </table></div>
-<details class="panel"><summary>What each role can do</summary><div>
+<details class="panel" id="roles"><summary>What each role can do</summary><div>
     <div class="table-wrap"><table>
         <thead><tr><th>Permission</th><?php foreach ($roles as $k => $l): ?><th><?= e(ucfirst($k)) ?></th><?php endforeach; ?></tr></thead>
         <tbody><?php foreach ($matrix as $perm => $allowed): ?><tr><td><?= e($perm) ?></td><?php foreach ($roles as $k => $l): ?><td><?= in_array($k, $allowed, true) ? '✓' : '' ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody>

@@ -1,6 +1,6 @@
 <div class="page-head"><div><h1>Welfare events</h1><p>Weddings, naming ceremonies, funerals and other occasions where the union supports a member. Link contribution campaigns and expenses to an event to track what was raised and paid out.</p></div></div>
 <?php if ($auth->can('welfare.manage')): ?>
-<details class="panel"<?= old('title') !== '' ? ' open' : '' ?>><summary>Record an event</summary><div>
+<details class="panel" id="new"<?= old('title') !== '' ? ' open' : '' ?>><summary>Record an event</summary><div>
     <form method="post" action="<?= e(url('welfare/store')) ?>"><?= csrf_field() ?>
         <div class="form-grid">
             <label>Type<select name="event_type"><?php foreach ($types as $k => $l): ?><option value="<?= $k ?>"<?= selected(old('event_type'), $k) ?>><?= $l ?></option><?php endforeach; ?></select></label>

@@ -1,6 +1,6 @@
 <div class="page-head"><div><h1>Meetings</h1><p>Schedule meetings, keep minutes and take attendance.</p></div></div>
 <?php if ($auth->can('meetings.manage')): ?>
-<details class="panel"<?= old('title') !== '' ? ' open' : '' ?>>
+<details class="panel" id="new"<?= old('title') !== '' ? ' open' : '' ?>>
     <summary>Schedule a meeting</summary>
     <div><form method="post" action="<?= e(url('meetings/store')) ?>"><?= csrf_field() ?>
         <div class="form-grid">

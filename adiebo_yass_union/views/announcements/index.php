@@ -1,6 +1,6 @@
 <div class="page-head"><div><h1>Announcements</h1><p>Notices for members and officers. Members see these in their self-service account.</p></div></div>
 <?php if ($manage): ?>
-<details class="panel"<?= old('title') !== '' ? ' open' : '' ?>><summary>Publish an announcement</summary><div>
+<details class="panel" id="new"<?= old('title') !== '' ? ' open' : '' ?>><summary>Publish an announcement</summary><div>
     <form method="post" action="<?= e(url('announcements/store')) ?>"><?= csrf_field() ?>
         <div class="form-grid">
             <label>Title<input name="title" required maxlength="180" value="<?= e(old('title')) ?>"></label>

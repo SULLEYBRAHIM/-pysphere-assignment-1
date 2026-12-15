@@ -16,7 +16,7 @@
 <?php endforeach; ?>
 </div>
 <?php if ($auth->can('banking.manage')): ?>
-<section class="card narrow">
+<section class="card narrow" id="new">
     <h2>Add an account</h2>
     <form method="post" action="<?= e(url('banking/accounts/store')) ?>"><?= csrf_field() ?>
         <div class="form-grid">

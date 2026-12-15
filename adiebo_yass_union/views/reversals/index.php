@@ -1,6 +1,6 @@
 <div class="page-head"><div><h1>Payment reversals</h1><p>A confirmed payment is never deleted. A reversal, requested by one officer and approved by another, posts an offsetting ledger entry and voids the receipt.</p></div></div>
 <?php if ($auth->can('reversals.request')): ?>
-<details class="panel"<?= old('payment_id') !== '' ? ' open' : '' ?>>
+<details class="panel" id="new"<?= old('payment_id') !== '' ? ' open' : '' ?>>
     <summary>Request a reversal</summary>
     <div>
     <?php if (!$eligible): ?><p class="muted">No confirmed payments are eligible. Payments matched to a bank line must be unmatched first.</p><?php else: ?>
