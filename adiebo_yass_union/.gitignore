@@ -1,0 +1,6 @@
+/config.php
+/storage/uploads/*
+!/storage/uploads/.htaccess
+/storage/logs/*
+!/storage/logs/.htaccess
+/install.lock

@@ -78,7 +78,7 @@ final class Auth
         if (!$valid) {
             $this->db->run(
                 'UPDATE users SET failed_attempts = failed_attempts + 1,
-                    locked_until = IF(failed_attempts + 1 >= ?, NOW() + INTERVAL ? MINUTE, locked_until)
+                    locked_until = IF(failed_attempts >= ?, NOW() + INTERVAL ? MINUTE, locked_until)
                  WHERE id = ?',
                 [self::MAX_FAILED_ATTEMPTS, self::LOCK_MINUTES, $user['id']]
             );
