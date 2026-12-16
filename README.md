@@ -16,6 +16,18 @@ streamlit run app.py
 
 It opens at http://localhost:8501. To try it with sample data, open **Data tools** in the sidebar and click **Load demo farm**.
 
+### User manual
+
+The illustrated user manual is in [`docs/manual`](docs/manual), as a PDF ebook ([AgriSoil_User_Manual.pdf](docs/manual/AgriSoil_User_Manual.pdf)) and an EPUB for e-readers and phone ebook apps. Inside the app, it downloads from the **Help** page, the sidebar's **Help** panel and the file-upload tab.
+
+It covers installing, the screens, how fertility is judged, **how to take a soil sample** and get it tested, entering one result, **uploading lab, test-kit or sensor files**, crops, fertilizer, records, reports, wiring a soil sensor, troubleshooting, and a glossary with unit conversions.
+
+The text is in `docs/manual/manual.md`. After editing it, rebuild both files with:
+
+```bash
+python tools/build_manual.py
+```
+
 ### Sidebar
 
 - **Close it** with the **Close sidebar** button at the top, the `«` arrow, or the **Esc** key.
@@ -28,13 +40,17 @@ It opens at http://localhost:8501. To try it with sample data, open **Data tools
 | Page | What it does |
 |---|---|
 | Dashboard | Farm totals, fertility by field, revenue by crop, processing losses, fields and stock that need attention |
-| Soil analysis | Classes N, P, K and organic carbon as Low, Medium or High; checks pH, salinity (EC) and micronutrients; gives a 0-100 fertility index and plain advice (lime and gypsum rates, manure, micronutrient fixes). Also batch-analyses a CSV of samples |
+| Soil analysis | Classes N, P, K and organic carbon as Low, Medium or High; checks pH, salinity (EC) and micronutrients; gives a 0-100 fertility index and plain advice (lime and gypsum rates, manure, micronutrient fixes). The upload tab reads a CSV or Excel file of many samples (see below) |
 | Crop recommendation | Random Forest model's top 3 crops, plus a fit score for all 18 crops showing which conditions are out of range |
 | Fertilizer planner | Adjusts the crop's standard N-P₂O₅-K₂O dose to the soil test, converts it to urea, DAP or SSP, and MOP in kg and 50 kg bags, with a cost estimate and a split-application schedule |
 | Fields & soil history | Add fields, see NPK and fertility trends from saved tests |
 | Harvest & processing | Record harvests, processing steps (drying, milling and so on) with losses, sales, and remaining stock |
 | Reports | PDF reports: whole farm, one field, or one soil test (see below) |
 | Weather | 7-day Open-Meteo forecast for a field with fertilizer and drying advice |
+
+### Uploading soil test files
+
+On **Soil analysis → Upload a file (CSV / Excel)**, upload results from a lab, test kit or sensor, one row per sample. Only N, P, K and pH are required. Column names are matched loosely (`N`, `Avail. N (kg/ha)`, `Olsen P`, `Exch. K`, `pH (1:2.5)`, `OC`, `EC` and so on). Units in the headings are converted: mg/kg or ppm to kg/ha, P2O5 to P, K2O to K, organic matter to organic carbon, and uS/cm to dS/m. Semicolon-separated files and decimal commas also work. The app scores every row, lets you download the results, saves the rows to your fields (using the file's field and date columns if it has them), and makes a PDF for any one sample. A sample lab file is at `docs/manual/sample_lab_results.xlsx`.
 
 ### PDF reports
 
@@ -87,9 +103,12 @@ agri/fertilizer.py     Dose adjustment and product amounts
 agri/model.py          Random Forest crop recommender
 agri/db.py             SQLite storage (data/farm.db)
 agri/report.py         PDF reports (farm, field, soil test)
+agri/upload.py         Reads lab, test-kit and sensor files (CSV / Excel)
 agri/weather.py        Open-Meteo forecast
 agri/ui.py             Sidebar close/open controls and styling
 tools/sensor_logger.py RS485 soil sensor reader
+tools/build_manual.py  Builds the user manual (PDF and EPUB)
+docs/manual/           Manual source, screenshots and built ebooks
 tests/                 pytest tests
 ```
 

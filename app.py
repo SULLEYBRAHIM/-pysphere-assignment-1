@@ -5,7 +5,9 @@ Run with:  streamlit run app.py
 
 from __future__ import annotations
 
+import io
 from datetime import date
+from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
@@ -17,6 +19,7 @@ from agri import fertilizer as fert
 from agri import model as crop_model
 from agri import report as pdf_report
 from agri import ui
+from agri import upload
 from agri.crops import CROPS, FEATURES, rank_by_suitability
 from agri.db import PROCESS_STAGES, FarmDB
 from agri.soil import (MICRO_LIMITS, NUTRIENT_LIMITS, SoilSample, analyze,
@@ -78,6 +81,29 @@ def report_opts() -> dict:
 
 def slug(text: str) -> str:
     return "".join(ch if ch.isalnum() else "_" for ch in text.lower()).strip("_") or "report"
+
+
+MANUAL_DIR = Path(__file__).resolve().parent / "docs" / "manual"
+MANUAL_FILES = {
+    "PDF": ("AgriSoil_User_Manual.pdf", "application/pdf"),
+    "EPUB": ("AgriSoil_User_Manual.epub", "application/epub+zip"),
+}
+
+
+def manual_buttons(key: str, stacked: bool = False) -> None:
+    """Download buttons for the user manual (PDF ebook and EPUB)."""
+    available = {k: v for k, v in MANUAL_FILES.items() if (MANUAL_DIR / v[0]).exists()}
+    if not available:
+        st.caption("The manual hasn't been built. Run: python tools/build_manual.py")
+        return
+    cols = [st.container() for _ in available] if stacked else st.columns(len(available))
+    for col, (kind, (name, mime)) in zip(cols, available.items()):
+        path = MANUAL_DIR / name
+        col.download_button(
+            f"⬇ User manual ({kind})", data=lambda p=path: p.read_bytes(), file_name=name, mime=mime,
+            key=f"{key}_{kind}", on_click="ignore", width="stretch",
+            help="PDF for reading on screen or printing; EPUB for e-readers and phone ebook apps.",
+        )
 
 
 def farm_pdf_button(label: str = "Farm report (PDF)", key: str = "farm_pdf", **kw) -> None:
@@ -203,6 +229,8 @@ with st.sidebar:
             "- **Tools → Reports** makes PDF reports for the farm, a field or a soil test.\n"
             "- Values are guide figures. Check with your local extension office."
         )
+        st.markdown("**The full manual** explains every screen, how to sample soil and how to upload lab files.")
+        manual_buttons("side_manual", stacked=True)
 
 
 # ------------------------------------------------------------------ helpers
@@ -449,7 +477,7 @@ def page_soil():
     st.caption("Enter lab or sensor results. Nutrients are classed Low / Medium / High against "
                "soil health card ranges, then combined into a 0-100 fertility index.")
 
-    tab_one, tab_batch = st.tabs(["Single sample", "Batch upload (CSV)"])
+    tab_one, tab_batch = st.tabs(["Enter one sample", "Upload a file (CSV / Excel)"])
 
     with tab_one:
         d = {"n": 280.0, "p": 15.0, "k": 150.0, "ph": 6.5, "oc": 0.6, "ec": 0.5, "mo": 25.0}
@@ -498,39 +526,112 @@ def page_soil():
         c2.button("Find crops for this soil →", on_click=go_to, args=("Crop recommendation",))
 
     with tab_batch:
-        st.markdown("Upload a CSV with columns `nitrogen, phosphorus, potassium, ph, organic_carbon, ec` "
-                    "(kg/ha and %). Optional: `sample_id`, `moisture`.")
-        template = pd.DataFrame([
-            {"sample_id": "A1", "nitrogen": 240, "phosphorus": 9, "potassium": 100, "ph": 5.3, "organic_carbon": 0.4, "ec": 0.3, "moisture": 20},
-            {"sample_id": "A2", "nitrogen": 410, "phosphorus": 21, "potassium": 230, "ph": 6.8, "organic_carbon": 0.8, "ec": 0.6, "moisture": 28},
-        ])
-        st.download_button("Download template", template.to_csv(index=False).encode(), "soil_template.csv", "text/csv")
-        up = st.file_uploader("Soil test CSV", type="csv")
-        if up is not None:
-            try:
-                df = pd.read_csv(up)
-                need = {"nitrogen", "phosphorus", "potassium", "ph", "organic_carbon", "ec"}
-                missing = need - set(df.columns.str.lower())
-                if missing:
-                    st.error(f"Missing columns: {', '.join(sorted(missing))}")
-                else:
-                    df.columns = df.columns.str.lower()
-                    out = []
-                    for _, r in df.iterrows():
-                        rep = analyze(SoilSample(r.nitrogen, r.phosphorus, r.potassium, r.ph,
-                                                 r.organic_carbon, r.ec, r.get("moisture")))
-                        out.append({
-                            "N": rep.status_of("N"), "P": rep.status_of("P"), "K": rep.status_of("K"),
-                            "OC": rep.status_of("OC"), "pH class": rep.ph_class, "EC class": rep.ec_class,
-                            "Fertility index": rep.fertility_index, "Fertility class": rep.fertility_class,
-                            "Top advice": rep.advice[0],
-                        })
-                    result = pd.concat([df.reset_index(drop=True), pd.DataFrame(out)], axis=1)
-                    st.dataframe(result, hide_index=True, width="stretch")
-                    st.download_button("Download results", result.to_csv(index=False).encode(),
-                                       "soil_results.csv", "text/csv")
-            except Exception as e:  # bad file contents
-                st.error(f"Could not read that file: {e}")
+        page_upload()
+
+
+def page_upload() -> None:
+    st.markdown(
+        "Upload results from a **soil lab, test kit or sensor** as a CSV or Excel file, one row per sample. "
+        "The app needs **N, P, K and pH**. Organic carbon, EC, moisture, sample ID, field and date are optional."
+    )
+    with st.expander("Which column names and units work?"):
+        st.markdown(
+            "- Names are matched loosely: `N`, `Nitrogen`, `Avail. N (kg/ha)` all mean nitrogen. "
+            "Likewise `P`, `Olsen P`, `K`, `Exch. K`, `pH (1:2.5)`, `OC`, `EC`.\n"
+            "- Units in the heading are converted: **mg/kg** or **ppm** to kg/ha (x 2.24), **P2O5** to P, "
+            "**K2O** to K, **OM** (organic matter) to organic carbon, **uS/cm** to dS/m.\n"
+            "- Commas or semicolons both work, and so do decimal commas (`6,5`).\n"
+            "- Files from `tools/sensor_logger.py` upload as they are."
+        )
+        st.caption("Chapter 7 of the user manual covers uploading in detail, and Chapter 5 how to take a soil sample.")
+        manual_buttons("upload_manual")
+        c1, c2 = st.columns(2)
+        c1.download_button("Template (CSV)", upload.TEMPLATE.to_csv(index=False).encode(),
+                           "soil_template.csv", "text/csv", width="stretch")
+        xbuf = io.BytesIO()
+        upload.TEMPLATE.to_excel(xbuf, index=False)
+        c2.download_button("Template (Excel)", xbuf.getvalue(), "soil_template.xlsx",
+                           "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", width="stretch")
+
+    c = st.columns([2, 1])
+    up = c[0].file_uploader("Soil test file", type=["csv", "xlsx", "xls", "txt"])
+    unit_choice = c[1].selectbox(
+        "N, P, K units", ["Read from column headings", "kg/ha", "mg/kg (ppm)"],
+        help="Use mg/kg for most sensors and some labs when the heading doesn't say.")
+    if up is None:
+        return
+
+    unit = {"Read from column headings": "auto", "kg/ha": "kg/ha", "mg/kg (ppm)": "mg/kg"}[unit_choice]
+    try:
+        parsed = upload.parse(upload.read_file(up, up.name), unit)
+    except upload.SoilFileError as e:
+        st.error(str(e))
+        return
+
+    data = parsed.data
+    for note in parsed.notes:
+        st.info(note)
+    with st.expander("How the columns were read"):
+        st.write({k: v for k, v in parsed.mapping.items()})
+        if parsed.ignored:
+            st.caption("Ignored: " + ", ".join(parsed.ignored))
+
+    result = upload.analyze_table(data)
+    c = st.columns(4)
+    c[0].metric("Samples", len(result))
+    c[1].metric("Average index", f"{result['Fertility index'].mean():.0f}")
+    c[2].metric("Low or very low", int(result["Fertility class"].isin(["Low", "Very low"]).sum()))
+    c[3].metric("Acidic (pH < 5.5)", int((result.ph < 5.5).sum()))
+
+    fig = px.bar(result, x="sample_id", y="Fertility index", color="Fertility class",
+                 color_discrete_map=ui.STATUS_COLORS, range_y=[0, 100], labels={"sample_id": "Sample"})
+    fig.update_layout(height=280, margin=dict(t=10, b=10))
+    st.plotly_chart(fig, width="stretch")
+    st.dataframe(result, hide_index=True, width="stretch")
+    st.download_button("Download results (CSV)", result.to_csv(index=False).encode(),
+                       "soil_results.csv", "text/csv")
+
+    # Save to fields
+    st.subheader("Save to your fields")
+    fields = db.fields()
+    if fields.empty:
+        st.caption("Add a field under Farm records to save these results.")
+    else:
+        names = fields.name.tolist()
+        has_field_col = "field" in data and data["field"].astype(str).isin(names).any()
+        c = st.columns([2, 1.2, 1.2])
+        options = (["Use the file's field column"] if has_field_col else []) + names
+        target = c[0].selectbox("Field", options)
+        has_dates = "date" in data and data["date"].notna().any()
+        fallback_date = c[1].date_input("Test date" + (" (for rows without one)" if has_dates else ""),
+                                        date.today(), key="up_date")
+        src = c[2].selectbox("Source", ["Lab report", "Soil sensor", "Test kit", "Manual"], key="up_src")
+        if target == "Use the file's field column":
+            unknown = sorted(set(data["field"].astype(str)) - set(names))
+            if unknown:
+                st.caption("Rows for fields not in the app are skipped: " + ", ".join(unknown))
+        if st.button(f"Save {len(data)} test(s)", type="primary"):
+            saved = 0
+            for _, r in data.iterrows():
+                fname = str(r["field"]) if target == "Use the file's field column" else target
+                if fname not in names:
+                    continue
+                d = r["date"] if has_dates and pd.notna(r.get("date")) else fallback_date
+                sample = upload.to_sample(r)
+                db.add_soil_test(int(fields[fields.name == fname].id.iloc[0]), d, sample, analyze(sample), src)
+                saved += 1
+            st.success(f"Saved {saved} test(s). See them under Farm records → Fields & soil history.")
+
+    # One sample in full + PDF
+    st.subheader("One sample in detail")
+    sid = st.selectbox("Sample", list(range(len(data))), format_func=lambda i: str(data.sample_id.iloc[i]))
+    row = data.iloc[sid]
+    sample = upload.to_sample(row)
+    rep = analyze(sample)
+    show_report(sample, rep)
+    fname = str(row["field"]) if "field" in data and pd.notna(row.get("field")) else ""
+    tdate = row["date"] if "date" in data and pd.notna(row.get("date")) else date.today()
+    soil_pdf_section(sample, rep, fname, tdate, "Uploaded file", key=f"up_{sid}")
 
 
 def page_crops():
@@ -936,6 +1037,16 @@ def page_reports():
 
 def page_help():
     st.title("Help")
+    st.subheader("User manual")
+    st.markdown(
+        "An illustrated guide: installing, finding your way around, how fertility is judged, "
+        "**taking a soil sample**, entering one result, **uploading lab or sensor files**, crops, fertilizer, "
+        "records, reports, connecting a soil sensor, troubleshooting and a glossary. "
+        "The PDF is for reading on screen or printing. The EPUB opens in e-reader and phone ebook apps "
+        "(Apple Books, Google Play Books, Kindle via Send to Kindle)."
+    )
+    manual_buttons("help_manual")
+    st.divider()
     st.markdown("""
 ### Using the sidebar
 - **Close it** with the **Close sidebar** button at its top, the `«` arrow, or the **Esc** key.
