@@ -54,6 +54,11 @@ CREATE TABLE IF NOT EXISTS processing (
     notes TEXT
 );
 
+CREATE TABLE IF NOT EXISTS settings (
+    key TEXT PRIMARY KEY,
+    value TEXT
+);
+
 CREATE TABLE IF NOT EXISTS sales (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     harvest_id INTEGER NOT NULL REFERENCES harvests(id) ON DELETE CASCADE,
@@ -99,6 +104,17 @@ class FarmDB:
     def _delete(self, table: str, row_id: int) -> None:
         with self.conn() as c:
             c.execute(f"DELETE FROM {table} WHERE id = ?", (row_id,))
+
+    # Settings
+    def get_setting(self, key: str, default: str = "") -> str:
+        with self.conn() as c:
+            row = c.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+        return row[0] if row else default
+
+    def set_setting(self, key: str, value: str) -> None:
+        with self.conn() as c:
+            c.execute("INSERT INTO settings (key, value) VALUES (?, ?) "
+                      "ON CONFLICT(key) DO UPDATE SET value = excluded.value", (key, value))
 
     # Fields
     def add_field(self, name, area_ha, soil_type="", latitude=None, longitude=None, notes=""):

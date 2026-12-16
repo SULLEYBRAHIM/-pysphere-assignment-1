@@ -15,6 +15,7 @@ import streamlit as st
 from agri import __version__
 from agri import fertilizer as fert
 from agri import model as crop_model
+from agri import report as pdf_report
 from agri import ui
 from agri.crops import CROPS, FEATURES, rank_by_suitability
 from agri.db import PROCESS_STAGES, FarmDB
@@ -32,7 +33,7 @@ PAGES = {
     "Overview": ["Dashboard"],
     "Soil": ["Soil analysis", "Crop recommendation", "Fertilizer planner"],
     "Farm records": ["Fields & soil history", "Harvest & processing"],
-    "Tools": ["Weather", "Help"],
+    "Tools": ["Reports", "Weather", "Help"],
 }
 PAGE_LIST = [p for group in PAGES.values() for p in group]
 PAGE_GROUP = {p: g for g, ps in PAGES.items() for p in ps}
@@ -61,6 +62,41 @@ defaults = {
 }
 for k, v in defaults.items():
     st.session_state.setdefault(k, v)
+st.session_state.setdefault("farm_name", db.get_setting("farm_name", ""))
+
+
+def save_farm_name() -> None:
+    db.set_setting("farm_name", st.session_state.farm_name.strip())
+
+
+def report_opts() -> dict:
+    """Settings every PDF needs, read now so the download thread doesn't touch session state."""
+    return {"farm_name": st.session_state.farm_name.strip(),
+            "currency": st.session_state.currency,
+            "area_unit": st.session_state.area_unit}
+
+
+def slug(text: str) -> str:
+    return "".join(ch if ch.isalnum() else "_" for ch in text.lower()).strip("_") or "report"
+
+
+def farm_pdf_button(label: str = "Farm report (PDF)", key: str = "farm_pdf", **kw) -> None:
+    opts = report_opts()
+    st.download_button(
+        label, data=lambda: pdf_report.farm_report_pdf(db, **opts),
+        file_name=f"farm_report_{date.today():%Y%m%d}.pdf", mime="application/pdf",
+        key=key, on_click="ignore", **kw,
+    )
+
+
+def field_pdf_button(field_id: int, field_name: str, key: str, **kw) -> None:
+    opts = report_opts()
+    st.download_button(
+        f"Field report for {field_name} (PDF)",
+        data=lambda: pdf_report.field_report_pdf(db, field_id, **opts),
+        file_name=f"field_report_{slug(field_name)}_{date.today():%Y%m%d}.pdf",
+        mime="application/pdf", key=key, on_click="ignore", **kw,
+    )
 
 
 def go_to(page: str) -> None:
@@ -92,6 +128,8 @@ with st.sidebar:
     fields_df = db.fields()
 
     with st.expander("🚜 Farm profile", expanded=True):
+        st.text_input("Farm name", key="farm_name", on_change=save_farm_name,
+                      placeholder="Shown on PDF reports")
         if fields_df.empty:
             st.caption("No fields yet. Add one under Farm records, or load the demo farm below.")
         else:
@@ -145,6 +183,9 @@ with st.sidebar:
             "Fields": db.fields(), "Soil tests": db.soil_tests(), "Harvests": db.harvests(),
             "Processing": db.processing(), "Sales": db.sales(),
         }
+        if not fields_df.empty:
+            farm_pdf_button("Download farm report (PDF)", key="side_farm_pdf", width="stretch",
+                            type="primary")
         which = st.selectbox("Export table", list(exports))
         st.download_button(
             f"Download {which.lower()} (CSV)",
@@ -159,6 +200,7 @@ with st.sidebar:
             "- **Close the sidebar**: the button at the top, the `«` arrow, or press **Esc**.\n"
             "- **Reopen it**: the green **Menu** button at the top left, or the `»` arrow.\n"
             "- Start with **Soil analysis**, then use **Fertilizer planner** for bag counts.\n"
+            "- **Tools → Reports** makes PDF reports for the farm, a field or a soil test.\n"
             "- Values are guide figures. Check with your local extension office."
         )
 
@@ -228,6 +270,8 @@ def page_dashboard():
     harvests = db.harvests()
     proc = db.processing()
     sales = db.sales()
+
+    farm_pdf_button("⬇ Download farm report (PDF)", key="dash_farm_pdf")
 
     latest = tests.sort_values("test_date").groupby("field").tail(1) if not tests.empty else tests
     total_area = fields.area_ha.sum()
@@ -352,6 +396,54 @@ def show_report(sample: SoilSample, report) -> None:
         st.markdown(f'<div class="advice">{tip}</div>', unsafe_allow_html=True)
 
 
+def soil_pdf_section(sample, report, field_name, test_date, source, key: str,
+                     heading: bool = True) -> None:
+    """Options and download button for a soil test PDF."""
+    if heading:
+        st.subheader("PDF report")
+    st.caption("A printable report with the fertility score, nutrient table, recommendations "
+               "and crops that fit. Add a fertilizer plan to include bag counts and cost.")
+    c = st.columns([1.2, 1.4, 1, 1])
+    with_plan = c[0].toggle("Include fertilizer plan", value=True, key=f"{key}_plan")
+    plan = prices = None
+    if with_plan:
+        crop = c[1].selectbox("Crop", sorted(CROPS), key=f"{key}_crop",
+                              index=sorted(CROPS).index("Maize"))
+        fields = db.fields()
+        area0 = 1.0
+        if field_name and field_name in fields.name.tolist():
+            a = fields[fields.name == field_name].area_ha.iloc[0]
+            area0 = a if area_label() == "ha" else a / fert.HA_PER_ACRE
+        area = c[2].number_input(f"Area ({area_label()})", 0.01, 10000.0, float(round(area0, 2)),
+                                 key=f"{key}_area_{field_name}")
+        p_source = c[3].selectbox("P source", ["DAP", "SSP"], key=f"{key}_psrc")
+        plan = fert.plan(crop, fert.to_hectares(area, area_label()), report.status_of("N"),
+                         report.status_of("P"), report.status_of("K"), p_source)
+        # Use bag prices from the fertilizer planner if they were set there.
+        prices = {prod: st.session_state.get(f"price_{prod}", d)
+                  for prod, d in {"Urea": 30.0, "DAP": 45.0, "SSP": 15.0, "MOP": 35.0}.items()}
+    with_climate = st.toggle("Include climate in crop matching", value=False, key=f"{key}_clim",
+                             help="Otherwise crops are matched on N, P, K and pH only.")
+    climate = None
+    if with_climate:
+        c = st.columns(3)
+        climate = {
+            "temperature": c[0].number_input("Avg temperature (°C)", 0.0, 45.0, 26.0, 0.5, key=f"{key}_t"),
+            "humidity": c[1].number_input("Avg humidity (%)", 0.0, 100.0, 70.0, 1.0, key=f"{key}_h"),
+            "rainfall": c[2].number_input("Season rainfall (mm)", 0.0, 4000.0, 800.0, 25.0, key=f"{key}_r"),
+        }
+    opts = report_opts()
+    st.download_button(
+        "⬇ Download soil test report (PDF)",
+        data=lambda: pdf_report.soil_report_pdf(
+            sample, report, farm_name=opts["farm_name"], field_name=field_name, test_date=test_date,
+            source=source, plan=plan, prices=prices, currency=opts["currency"],
+            area_unit=opts["area_unit"], climate=climate),
+        file_name=f"soil_report_{slug(field_name or 'sample')}_{pd.to_datetime(test_date):%Y%m%d}.pdf",
+        mime="application/pdf", type="primary", key=f"{key}_dl", on_click="ignore",
+    )
+
+
 def page_soil():
     st.title("Soil fertility analysis")
     st.caption("Enter lab or sensor results. Nutrients are classed Low / Medium / High against "
@@ -383,6 +475,7 @@ def page_soil():
         fields = db.fields()
         if fields.empty:
             st.caption("Add a field first to save results.")
+            fname, tdate, src = "", date.today(), ""
         else:
             c = st.columns([2, 1.3, 1.3, 1])
             names = fields.name.tolist()
@@ -395,6 +488,11 @@ def page_soil():
                 fid = int(fields[fields.name == fname].id.iloc[0])
                 db.add_soil_test(fid, tdate, sample, report, src)
                 st.success(f"Saved to {fname}.")
+
+        st.divider()
+        soil_pdf_section(sample, report, fname, tdate, src, key="soil_page")
+
+        st.divider()
         c1, c2 = st.columns(2)
         c1.button("Plan fertilizer for this soil →", on_click=go_to, args=("Fertilizer planner",))
         c2.button("Find crops for this soil →", on_click=go_to, args=("Crop recommendation",))
@@ -620,6 +718,8 @@ def page_fields():
             db.delete_soil_test(int(tid))
             st.rerun()
 
+    field_pdf_button(fid, fname, key="fields_page_pdf")
+
     with st.expander("Delete this field"):
         st.warning(f"Deleting {fname} also deletes its soil tests, harvests, processing and sales records.")
         if st.button(f"Delete {fname}", type="primary"):
@@ -781,6 +881,59 @@ def page_weather():
             st.markdown(f'<div class="advice">{tip}</div>', unsafe_allow_html=True)
 
 
+def page_reports():
+    st.title("PDF reports")
+    fields = db.fields()
+    if not st.session_state.farm_name.strip():
+        st.caption("Tip: set a farm name under Farm profile in the sidebar. It appears in every report header.")
+
+    kinds = {
+        "Farm report": "Every field's latest soil score and needs, then harvests, processing losses, "
+                       "sales and stock for the whole farm.",
+        "Field report": "One field: its latest soil test in full, soil history and trend, crops that "
+                        "fit, and that field's harvests, processing and sales.",
+        "Soil test report": "One saved soil test with recommendations, an optional fertilizer plan "
+                            "with bag counts and cost, and crops that fit.",
+    }
+    kind = st.selectbox("Report type", list(kinds))
+    st.info(kinds[kind])
+
+    if fields.empty:
+        st.warning("There is no farm data yet. Load the demo farm from Data tools in the sidebar, "
+                   "or add a field first. For a one-off sample, use the PDF button on the Soil analysis page.")
+        st.button("Go to Soil analysis →", on_click=go_to, args=("Soil analysis",))
+        return
+
+    names = fields.name.tolist()
+    default = names.index(st.session_state.active_field) if st.session_state.get("active_field") in names else 0
+
+    if kind == "Farm report":
+        farm_pdf_button("⬇ Download farm report (PDF)", key="rep_farm_pdf", type="primary")
+
+    elif kind == "Field report":
+        fname = st.selectbox("Field", names, index=default, key="rep_field")
+        fid = int(fields[fields.name == fname].id.iloc[0])
+        n = len(db.soil_tests(fid))
+        st.caption(f"{n} soil test{'s' if n != 1 else ''} saved for {fname}.")
+        field_pdf_button(fid, fname, key="rep_field_pdf", type="primary")
+
+    else:
+        fname = st.selectbox("Field", names, index=default, key="rep_soil_field")
+        fid = int(fields[fields.name == fname].id.iloc[0])
+        tests = db.soil_tests(fid)
+        if tests.empty:
+            st.warning(f"No soil tests saved for {fname}. Run one on the Soil analysis page and press Save.")
+            return
+        labels = {int(r.id): f"{r.test_date} · index {r.fertility_index:.0f} ({r.fertility_class}) · {r.source or 'no source'}"
+                  for r in tests.iloc[::-1].itertuples()}
+        tid = st.selectbox("Soil test", list(labels), format_func=labels.get, key="rep_test")
+        t = tests[tests.id == tid].iloc[0]
+        sample = SoilSample(t.nitrogen, t.phosphorus, t.potassium, t.ph, t.organic_carbon, t.ec,
+                            None if pd.isna(t.moisture) else t.moisture)
+        soil_pdf_section(sample, analyze(sample), fname, t.test_date, t.source or "", key=f"rep_{tid}",
+                         heading=False)
+
+
 def page_help():
     st.title("Help")
     st.markdown("""
@@ -802,6 +955,17 @@ index is a weighted average: N 25%, P 20%, K 20%, organic carbon 15%, pH 12%, EC
 | Available K (kg/ha) | < 110 | 110 – 280 | > 280 |
 | Organic carbon (%) | < 0.5 | 0.5 – 0.75 | > 0.75 |
 
+### PDF reports
+Open **Tools → Reports** and pick a report type from the dropdown:
+
+- **Farm report**: every field's soil score and needs, then harvests, processing losses, sales and stock.
+- **Field report**: one field's latest test, soil history, crops that fit, and its own harvest records.
+- **Soil test report**: one saved test with advice, an optional fertilizer plan and crop matches.
+
+The Soil analysis page also has a PDF button for the sample you just entered, saved or not. The
+dashboard and the **Data tools** panel have a one-click farm report. Set the **Farm name** under
+Farm profile and it appears in every report header.
+
 ### Sensor readings
 Most 7-in-1 soil sensors report N, P and K in mg/kg. Switch **Nutrient input unit** to mg/kg in the
 sidebar and the app converts with kg/ha = mg/kg × 2.24 (top 15 cm of soil). Sensor NPK can be off by
@@ -821,6 +985,7 @@ ROUTES = {
     "Fertilizer planner": page_fertilizer,
     "Fields & soil history": page_fields,
     "Harvest & processing": page_harvest,
+    "Reports": page_reports,
     "Weather": page_weather,
     "Help": page_help,
 }

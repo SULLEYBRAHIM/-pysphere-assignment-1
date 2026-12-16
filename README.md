@@ -21,7 +21,7 @@ It opens at http://localhost:8501. To try it with sample data, open **Data tools
 - **Close it** with the **Close sidebar** button at the top, the `«` arrow, or the **Esc** key.
 - **Reopen it** with the green **Menu** button at the top left of the page, or the `»` arrow.
 - Two dropdowns, **Section** and **Page**, move between screens.
-- Five collapsible dropdown panels: **Farm profile** (active field and its last soil score), **Units & display** (ha or acre, kg/ha or mg/kg, currency), **Quick soil check** (instant score from N, P, K and pH), **Data tools** (demo data, model retraining, CSV export) and **Help**.
+- Five collapsible dropdown panels: **Farm profile** (farm name, active field and its last soil score), **Units & display** (ha or acre, kg/ha or mg/kg, currency), **Quick soil check** (instant score from N, P, K and pH), **Data tools** (demo data, model retraining, farm PDF report, CSV export) and **Help**.
 
 ### Pages
 
@@ -33,7 +33,20 @@ It opens at http://localhost:8501. To try it with sample data, open **Data tools
 | Fertilizer planner | Adjusts the crop's standard N-P₂O₅-K₂O dose to the soil test, converts it to urea, DAP or SSP, and MOP in kg and 50 kg bags, with a cost estimate and a split-application schedule |
 | Fields & soil history | Add fields, see NPK and fertility trends from saved tests |
 | Harvest & processing | Record harvests, processing steps (drying, milling and so on) with losses, sales, and remaining stock |
+| Reports | PDF reports: whole farm, one field, or one soil test (see below) |
 | Weather | 7-day Open-Meteo forecast for a field with fertilizer and drying advice |
+
+### PDF reports
+
+Open **Tools → Reports** and choose a type from the dropdown:
+
+- **Farm report**: summary figures, fertility by field with a chart, what each field needs, then harvests, processing loss by stage, sales by crop and remaining stock.
+- **Field report**: one field's latest soil test in full, its test history and how the score changed, crops that fit, and that field's harvest, processing and sales records.
+- **Soil test report**: the fertility index on a scale, nutrient table and score bars, micronutrients, recommendations, an optional fertilizer plan with 50 kg bag counts and cost, and the six best-fitting crops.
+
+The Soil analysis page has a PDF button for the sample on screen, even unsaved. The dashboard and the **Data tools** panel have a one-click farm report. Put your farm's name under **Farm profile** and it appears in each report header. Samples are in [`docs/sample_reports`](docs/sample_reports).
+
+Reports are built with fpdf2 and its built-in Helvetica font, so they need no font files or browser. That font only covers Western European characters, so currency signs are written as codes in the PDF (GH₵ becomes GHS, ₦ becomes NGN).
 
 ### How fertility is scored
 
@@ -73,6 +86,7 @@ agri/crops.py          18 crop profiles and range matching
 agri/fertilizer.py     Dose adjustment and product amounts
 agri/model.py          Random Forest crop recommender
 agri/db.py             SQLite storage (data/farm.db)
+agri/report.py         PDF reports (farm, field, soil test)
 agri/weather.py        Open-Meteo forecast
 agri/ui.py             Sidebar close/open controls and styling
 tools/sensor_logger.py RS485 soil sensor reader
