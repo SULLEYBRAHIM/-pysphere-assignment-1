@@ -1,0 +1,47 @@
+AGRISOIL - INSTALLING AND STARTING
+==================================
+
+AgriSoil runs on your own computer and opens in your web browser.
+Your farm records stay on this computer, in the "data" folder.
+
+1. Install Python (once)
+   Get Python 3.10 or newer from https://www.python.org/downloads/
+   On Windows, tick "Add python.exe to PATH" on the first screen of the installer.
+   Most Macs and Linux computers can use the Python they already have
+   if it is 3.10 or newer.
+
+2. Unzip AgriSoil
+   Unzip the download into a folder you will keep, such as Documents.
+   Don't run it from inside the zip file.
+
+3. Start it
+   Windows:  double-click  start_agrisoil.bat
+   macOS:    double-click  start_agrisoil.command
+             (the first time, right-click it, choose Open, then Open again)
+   Linux:    open a terminal in the folder and run  ./start_agrisoil.sh
+
+   The first start downloads the libraries AgriSoil needs. It takes a few
+   minutes and needs internet. Later starts take a few seconds and work offline,
+   apart from the weather page.
+
+   Your browser opens at http://localhost:8501. If it doesn't, type that
+   address into the browser yourself.
+
+4. Stop it
+   Close the black terminal window that opened with it.
+
+To try it with sample data: open "Data tools" in the sidebar and click
+"Load demo farm".
+
+The full user manual is in docs/manual/AgriSoil_User_Manual.pdf
+(chapter 2 covers installing in more detail).
+
+Moving to a new computer: copy the whole AgriSoil folder, or copy
+data/farm.db into the data folder of a fresh install.
+
+If something goes wrong:
+- "AgriSoil needs Python 3.10 or newer": install Python (step 1), then start again.
+  On Windows, reinstall Python with "Add python.exe to PATH" ticked.
+- "Installing the libraries failed": check the internet connection and start again.
+- The setup broke halfway: delete the hidden .venv folder inside AgriSoil
+  and start again. Your farm records are not in it.

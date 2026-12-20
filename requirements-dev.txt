@@ -1,0 +1,5 @@
+# For running the tests and rebuilding the manual
+-r requirements.txt
+pytest>=8.0
+pypdf>=4.0
+pillow>=10.0

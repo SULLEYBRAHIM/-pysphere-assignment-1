@@ -9,3 +9,6 @@ toolbarMode = "minimal"
 
 [browser]
 gatherUsageStats = false
+
+[server]
+showEmailPrompt = false

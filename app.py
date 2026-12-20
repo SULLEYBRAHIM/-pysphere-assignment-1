@@ -17,6 +17,7 @@ import streamlit as st
 from agri import __version__
 from agri import fertilizer as fert
 from agri import model as crop_model
+from agri import package as app_package
 from agri import report as pdf_report
 from agri import ui
 from agri import upload
@@ -104,6 +105,22 @@ def manual_buttons(key: str, stacked: bool = False) -> None:
             key=f"{key}_{kind}", on_click="ignore", width="stretch",
             help="PDF for reading on screen or printing; EPUB for e-readers and phone ebook apps.",
         )
+
+
+@st.cache_data(show_spinner="Packing AgriSoil...")
+def _package_zip(version: str) -> bytes:
+    return app_package.build_zip()
+
+
+def app_download_button(key: str, **kw) -> None:
+    """Download the whole program as a zip, ready to unpack and start on another computer."""
+    name = app_package.package_name()
+    st.download_button(
+        f"⬇ Download AgriSoil ({name}.zip)", data=lambda: _package_zip(__version__),
+        file_name=f"{name}.zip", mime="application/zip", key=key, on_click="ignore",
+        help="The program, start files for Windows, macOS and Linux, and the manual. "
+             "Your farm records are not included.", **kw,
+    )
 
 
 def farm_pdf_button(label: str = "Farm report (PDF)", key: str = "farm_pdf", **kw) -> None:
@@ -231,6 +248,8 @@ with st.sidebar:
         )
         st.markdown("**The full manual** explains every screen, how to sample soil and how to upload lab files.")
         manual_buttons("side_manual", stacked=True)
+        st.markdown("**Install AgriSoil** on another computer:")
+        app_download_button("side_app_zip", width="stretch")
 
 
 # ------------------------------------------------------------------ helpers
@@ -1046,6 +1065,17 @@ def page_help():
         "(Apple Books, Google Play Books, Kindle via Send to Kindle)."
     )
     manual_buttons("help_manual")
+    st.subheader("Download AgriSoil")
+    st.markdown(
+        "Install AgriSoil on another computer or give it to another farmer. The zip holds the program, "
+        "start files for Windows, macOS and Linux, the manual and a sample lab file. "
+        "**Your farm records are not included.** To move them too, copy `data/farm.db`.\n\n"
+        "1. Install Python 3.10 or newer from python.org. On Windows, tick *Add python.exe to PATH*.\n"
+        "2. Unzip the download into a folder you will keep.\n"
+        "3. Double-click `start_agrisoil.bat` (Windows) or `start_agrisoil.command` (macOS), "
+        "or run `./start_agrisoil.sh` (Linux). The first start needs internet and takes a few minutes."
+    )
+    app_download_button("help_app_zip")
     st.divider()
     st.markdown("""
 ### Using the sidebar

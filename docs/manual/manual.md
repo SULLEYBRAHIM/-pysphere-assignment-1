@@ -22,7 +22,7 @@ This manual covers everything from installing the program to reading a soil repo
 
 ## What you need
 
-- A computer (Windows, Mac or Linux) or a Raspberry Pi, with Python 3.11 or newer.
+- A computer (Windows, Mac or Linux) or a Raspberry Pi, with Python 3.10 or newer.
 - A web browser such as Chrome, Edge or Firefox.
 - Soil test results. Chapter 5 explains how to get them.
 - An internet connection, but only for installing and for the weather forecast. Everything else works offline.
@@ -33,26 +33,29 @@ This manual covers everything from installing the program to reading a soil repo
 
 ## Install once
 
-1. Install Python from python.org (version 3.11 or newer). On Windows, tick **Add Python to PATH** in the installer.
-2. Download the AgriSoil folder from GitHub. Use the green **Code** button, then **Download ZIP**, and unzip it.
-3. Open a terminal in that folder. On Windows, open the folder, click the address bar, type `cmd` and press Enter.
-4. Type this and press Enter:
-
-```
-pip install -r requirements.txt
-```
-
-This downloads the libraries AgriSoil uses. It takes a few minutes and only needs doing once.
+1. Install Python 3.10 or newer from python.org. On Windows, tick **Add python.exe to PATH** on the first screen of the installer.
+2. Get the AgriSoil package, `AgriSoil-1.1.0.zip`. If someone already runs AgriSoil, they can download it for you from **Help → Download AgriSoil**.
+3. Unzip it into a folder you will keep, such as Documents. Don't run it from inside the zip.
 
 ## Start the program
 
-In the same terminal, type:
+Double-click the start file for your computer:
 
-```
-streamlit run app.py
-```
+| Computer | Start file |
+|---|---|
+| Windows | `start_agrisoil.bat` |
+| macOS | `start_agrisoil.command` (the first time, right-click it, choose Open, then Open again) |
+| Linux | run `./start_agrisoil.sh` in a terminal |
 
-Your browser opens at **http://localhost:8501** with AgriSoil inside. If it doesn't, type that address into the browser yourself. Keep the terminal window open while you use the program, and close it to stop AgriSoil.
+The first start sets AgriSoil up. It downloads the libraries it uses, which takes a few minutes and needs internet. Later starts take a few seconds and work offline, apart from the weather page.
+
+Your browser opens at **http://localhost:8501** with AgriSoil inside. If it doesn't, type that address into the browser yourself. A black terminal window stays open while you use the program. Close it to stop AgriSoil.
+
+> **Note:** If the start file says Python is missing, install it (step 1) and start again. If setup stops halfway, delete the hidden `.venv` folder inside AgriSoil and start again. Your farm records are not in it.
+
+## Starting it by hand
+
+People who prefer a terminal can skip the start files. In the AgriSoil folder, run `pip install -r requirements.txt` once, then `streamlit run app.py` each time.
 
 ![AgriSoil the first time it starts, with no farm data yet](images/01_first_start.jpg)
 
@@ -538,7 +541,7 @@ The logger converts mg/kg to kg/ha for you. Upload the file on Soil analysis (Ch
 
 **The browser didn't open.** Type http://localhost:8501 into the browser while the terminal is still running.
 
-**"streamlit is not recognized" or "command not found".** The install step didn't finish. Run `pip install -r requirements.txt` again and watch for errors. On Windows, reinstall Python with **Add Python to PATH** ticked.
+**"streamlit is not recognized" or "command not found".** You started it by hand and the install step didn't finish. Use the start file for your computer instead, or run `pip install -r requirements.txt` again and watch for errors. On Windows, reinstall Python with **Add python.exe to PATH** ticked.
 
 **My numbers look wrong.** Check the units. A sensor value of 120 mg/kg N is about 269 kg/ha. If it was entered as kg/ha, the soil looks much poorer than it is. Set **Nutrient input unit** in the sidebar to match your source.
 

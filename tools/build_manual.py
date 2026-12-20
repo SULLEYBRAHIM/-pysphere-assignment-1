@@ -381,7 +381,23 @@ class ManualPDF(FPDF):
         # Column widths from content length, with a floor.
         lens = [max(len(plain(r[c])) if c < len(r) else 0 for r in rows) for c in range(ncol)]
         lens = [max(6, min(l, 60)) for l in lens]
+        # No column narrower than its longest word, so words never split.
+        self.set_font("Helvetica", "B", 9.5)
+        floors = [max(self.get_string_width(word) for r in rows if c < len(r)
+                      for word in (clean(plain(r[c])).split() or [""])) + 3 + 2 * self.c_margin + 0.5 for c in range(ncol)]
+        self.set_font("Helvetica", "", 9.5)
         widths = [self.body_w * l / sum(lens) for l in lens]
+        for _ in range(ncol):
+            short = [c for c in range(ncol) if widths[c] < floors[c]]
+            if not short:
+                break
+            for c in short:
+                widths[c] = floors[c]
+            rest = [c for c in range(ncol) if c not in short and widths[c] > floors[c]]
+            spare = self.body_w - sum(widths)
+            total = sum(lens[c] for c in rest) or 1
+            for c in rest:
+                widths[c] += spare * lens[c] / total
         lh = 4.9
 
         def draw_row(cells, bold=False, fill=None):

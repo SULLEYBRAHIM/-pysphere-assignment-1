@@ -7,7 +7,17 @@ The original assignment is in `contribution/m.py` (a voltage calculator). The re
 
 A Streamlit web app that reads soil test results, scores fertility, recommends crops and fertilizer, and tracks harvests from the field through processing to sale.
 
-### Run it
+### Download and run
+
+The easiest way to install AgriSoil is the package zip, `AgriSoil-1.1.0.zip`. It holds the program, start files for each system, the manual and sample files, and no farm records. Build it with `python tools/build_package.py` (it lands in `dist/`), or download it from a running copy at **Help → Download AgriSoil** or the sidebar's **Help** panel.
+
+1. Install Python 3.10 or newer from python.org. On Windows, tick **Add python.exe to PATH**.
+2. Unzip the package.
+3. Start it: double-click `start_agrisoil.bat` on Windows or `start_agrisoil.command` on macOS, or run `./start_agrisoil.sh` on Linux.
+
+The first start creates a private environment in `.venv` and installs the libraries, which needs internet and a few minutes. Later starts are quick. `INSTALL.txt` in the package has the same steps and fixes for common problems.
+
+### Run it from the source
 
 ```bash
 pip install -r requirements.txt
@@ -108,6 +118,9 @@ agri/weather.py        Open-Meteo forecast
 agri/ui.py             Sidebar close/open controls and styling
 tools/sensor_logger.py RS485 soil sensor reader
 tools/build_manual.py  Builds the user manual (PDF and EPUB)
+tools/build_package.py Builds the download zip (dist/AgriSoil-<version>.zip)
+agri/package.py        What goes into the download zip
+start_agrisoil.*       Start files for Windows (.bat), macOS (.command), Linux (.sh)
 docs/manual/           Manual source, screenshots and built ebooks
 tests/                 pytest tests
 ```
@@ -115,5 +128,6 @@ tests/                 pytest tests
 ### Tests
 
 ```bash
+pip install -r requirements-dev.txt
 python -m pytest
 ```
