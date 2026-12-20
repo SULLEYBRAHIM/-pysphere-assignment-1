@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/farm.db
+data/crop_model.joblib
+data/sensor_readings.csv
+.venv/
+dist/
