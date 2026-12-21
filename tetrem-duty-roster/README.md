@@ -38,6 +38,8 @@ Both accounts must choose a new password at first sign-in. Create logins for the
 
 On Linux the same works with Apache or Nginx + PHP-FPM; the database settings can also come from the environment variables `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`. For a quick test without Apache: `php -S localhost:8000` inside the folder.
 
+The full user manual (PDF, with screenshots) is in [docs/Tetrem_Health_Centre_Duty_Roster_MIS_User_Manual.pdf](docs/Tetrem_Health_Centre_Duty_Roster_MIS_User_Manual.pdf).
+
 ## Monthly routine
 
 1. **Roster → next month → Auto-fill empty days.**

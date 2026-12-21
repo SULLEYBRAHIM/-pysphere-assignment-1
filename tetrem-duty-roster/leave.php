@@ -96,7 +96,7 @@ require __DIR__ . '/includes/header.php';
           <td><?= $daysN ?></td>
           <td class="small"><?= e($l['reason']) ?><?php if ($l['review_note']): ?><br><em class="muted">In-charge: <?= e($l['review_note']) ?></em><?php endif; ?></td>
           <td><span class="pill pill-<?= ['pending' => 'amber', 'approved' => 'green', 'rejected' => 'red', 'cancelled' => 'grey'][$l['status']] ?>"><?= e($l['status']) ?></span></td>
-          <td class="actions">
+          <td class="actions wrap">
             <?php if ($admin && $l['status'] === 'pending'): ?>
               <form method="post" class="inline-form">
                 <?= csrf_field() ?><input type="hidden" name="id" value="<?= $l['id'] ?>">

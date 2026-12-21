@@ -94,6 +94,8 @@ input[type=color] { padding: 2px; width: 44px; height: 32px; }
 .table tr.dim td { opacity: .55; }
 .table .actions { white-space: nowrap; text-align: right; }
 .table-scroll { overflow-x: auto; }
+.table .actions.wrap { white-space: normal; text-align: left; min-width: 230px; }
+.grid-side > section.card { overflow-x: auto; }
 .dl { display: grid; grid-template-columns: 120px 1fr; gap: .35rem; margin: 0; }
 .dl dt { color: var(--muted); }
 .dl dd { margin: 0; }
