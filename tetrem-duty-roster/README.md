@@ -6,6 +6,10 @@ Built with PHP 8, MySQL/MariaDB (managed through phpMyAdmin), HTML, CSS and plai
 
 ![Roster grid](docs/roster.png)
 
+## Download
+
+The complete system, ready to unzip into XAMPP's `htdocs` folder, is in [downloads/tetrem-duty-roster-v1.0.zip](../downloads/tetrem-duty-roster-v1.0.zip). It includes the database file and the PDF user manual.
+
 ## What it does
 
 **For the in-charge (admin)**
