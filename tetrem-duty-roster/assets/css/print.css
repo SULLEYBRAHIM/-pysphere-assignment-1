@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+body { font-family: Arial, Helvetica, sans-serif; color: #111; margin: 0; background: #e8e8e8; }
+.toolbar { padding: 10px 16px; background: #fff; border-bottom: 1px solid #ccc; }
+.toolbar button { padding: 6px 16px; font-size: 14px; cursor: pointer; }
+.sheet { background: #fff; width: 290mm; margin: 16px auto; padding: 10mm; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+h1 { text-align: center; color: #c62828; font-family: "Comic Sans MS", "Segoe Print", cursive; letter-spacing: 4px; margin: 0; font-size: 22px; font-weight: normal; }
+h2 { text-align: center; font-size: 12px; letter-spacing: 1px; margin: 2px 0 8px; font-weight: normal; }
+table { border-collapse: collapse; }
+.meta { margin-bottom: 4px; font-size: 10px; }
+.meta th { text-align: left; color: #555; font-weight: normal; padding: 1px 12px 1px 0; }
+.grid { width: 100%; font-size: 10px; table-layout: fixed; }
+.grid th, .grid td { border: 1px solid #888; text-align: center; height: 20px; padding: 0; }
+.grid th { font-weight: normal; color: #444; }
+.grid .dow { font-size: 8px; }
+.grid .name { width: 44mm; text-align: left; padding-left: 4px; white-space: nowrap; overflow: hidden; font-size: 9px; color: #283593; }
+.grid .rank { width: 12mm; }
+.grid .wk { border-right: 3px double #333; }
+.grid td { font-family: "Comic Sans MS", "Segoe Print", cursive; color: #1a237e; font-size: 11px; }
+.grid td.c-X { color: #c62828; }
+.grid td.c-L { color: #ef6c00; }
+.foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 14px; font-size: 9px; color: #555; }
+.legend div { margin: 2px 0; }
+.sign { text-align: center; width: 90mm; }
+.sign .line { border-bottom: 1px solid #333; margin-bottom: 4px; min-height: 18px; font-family: "Comic Sans MS", cursive; color: #1a237e; font-size: 12px; }
+.small { font-size: 8px; }
+@page { size: A4 landscape; margin: 6mm; }
+@media print {
+  body { background: #fff; }
+  .toolbar { display: none; }
+  .sheet { box-shadow: none; margin: 0; width: auto; padding: 0; }
+}
