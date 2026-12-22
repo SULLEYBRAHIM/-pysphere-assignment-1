@@ -40,6 +40,7 @@ require __DIR__ . '/head.php' ?>
         <h2><?= e($heading) ?></h2>
         <?php foreach ($links as $l): ?><a class="link" href="<?= url($l[0]) ?>" title="<?= e($l[2]) ?>"<?= $current === $l[0] ? ' aria-current="page"' : '' ?>><?= icon($l[1]) ?><span><?= e($l[2]) ?></span><?php if (!empty($l[4])): ?><span class="count" title="Waiting"><?= (int) $l[4] ?></span><?php endif ?></a>
       <?php endforeach; endforeach ?>
+      <?php if (Auth::isMember() && is_file(BASE_PATH . '/public/assets/docs/member-handbook.pdf')): ?><h2>Help</h2><a class="link" href="<?= asset('docs/member-handbook.pdf') ?>" target="_blank" rel="noopener" title="Handbook"><?= icon('book-open') ?><span>Handbook (PDF)</span></a><?php endif ?>
     </nav>
   </aside>
   <div class="scrim" data-act="side"></div>

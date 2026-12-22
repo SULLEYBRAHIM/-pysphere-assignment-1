@@ -115,6 +115,12 @@ asks for the password and saves a safety copy first. Copy two things to another 
 
 Member photos and the logo are in `storage/uploads` and are not inside the database backup.
 
+## Member handbook
+
+`public/assets/docs/member-handbook.pdf` is a 28-page book for members, ready to print. Signed-in
+members open it from **Handbook (PDF)** in their menu. To use your own version, replace the file and
+keep the name.
+
 ## Roles
 
 A Super Administrator can do everything. An Administrator runs daily work, approvals and

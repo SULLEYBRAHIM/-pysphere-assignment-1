@@ -157,7 +157,7 @@ dialog{border:0;border-radius:14px;padding:0;width:min(480px,calc(100vw - 24px))
 }
 @media(max-width:640px){
   .stack-table thead{display:none}.stack-table tr{display:block;padding:11px 16px;border-bottom:1px solid var(--line)}.stack-table tbody tr:last-child{border:0}.stack-table tr>td{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;justify-items:end;border:0;padding:4px 0!important;text-align:right}.stack-table td>br{display:none}.stack-table td::before{content:attr(data-label);grid-row:1/span 3;justify-self:start;color:var(--muted);font-weight:400;font-size:.88rem}.stack-table td:first-child,.stack-table tr>td[data-label=""]{display:block;justify-items:normal;text-align:left}.stack-table td:first-child>small{display:block}.stack-table td:first-child::before,.stack-table td[data-label=""]::before{display:none}.stack-table tbody tr:hover td{background:none}
-  .top .quick+.grow{display:none}.top .quick{min-width:0}.person.pay{flex-wrap:wrap}.person.pay>span:nth-child(2){flex:1 1 60%!important}
+  #bell .menu-panel{position:fixed;left:10px;right:10px;top:60px;width:auto;max-height:calc(100vh - 80px);overflow:auto}.top .quick+.grow{display:none}.top .quick{min-width:0}.person.pay{flex-wrap:wrap}.person.pay>span:nth-child(2){flex:1 1 60%!important}
   .filters .field{flex:1 1 45%;max-width:none}.filters .search{flex-basis:100%}.day{aspect-ratio:1}.day small{display:none}.cal{gap:4px}.head .actions{width:100%}.head .actions .btn{flex:1}.receipt{padding:20px 16px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
