@@ -6,12 +6,13 @@ require __DIR__ . '/auth.php';
 require __DIR__ . '/layout.php';
 require __DIR__ . '/sales.php';
 require __DIR__ . '/stock.php';
+require __DIR__ . '/images.php';
 
 date_default_timezone_set(config()['timezone']);
 ini_set('display_errors', config()['debug'] ? '1' : '0');
 
 if (PHP_SAPI !== 'cli') {
-    header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+    header("Content-Security-Policy: default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: same-origin');
     header('Cache-Control: no-store');

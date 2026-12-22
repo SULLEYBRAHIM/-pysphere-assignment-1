@@ -16,3 +16,8 @@ document.addEventListener('submit', (e) => {
   f.dataset.sent = '1';
 });
 window.addEventListener('pageshow', () => document.querySelectorAll('form[data-sent]').forEach((f) => delete f.dataset.sent));
+// Show a chosen picture before it is uploaded.
+document.addEventListener('change', (e) => {
+  const file = e.target.dataset.preview && e.target.files[0];
+  if (file) document.getElementById(e.target.dataset.preview).src = URL.createObjectURL(file);
+});

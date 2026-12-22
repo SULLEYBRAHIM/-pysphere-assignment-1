@@ -43,8 +43,8 @@ page_header('Medicines', $edit ? '<a class="btn" href="?' . e(http_build_query([
 </form>
 <section class="panel">
 <?php if (!$list): ?><p class="empty">No medicines match.</p><?php else: ?>
-<table><tr><th>Medicine</th><th>Generic</th><th>Category</th><th>Shelf</th><th>Sold as</th><th class="r">Price</th><th class="r">In stock</th></tr>
-<?php foreach ($list as $m): ?><tr>
+<table><tr><th></th><th>Medicine</th><th>Generic</th><th>Category</th><th>Shelf</th><th>Sold as</th><th class="r">Price</th><th class="r">In stock</th></tr>
+<?php foreach ($list as $m): ?><tr><td class="pic"><?= med_thumb($m) ?></td>
 <td><?= $edit ? '<a href="medicine.php?id=' . (int)$m['id'] . '">' . e(med_label($m)) . '</a>' : e(med_label($m)) ?><?= $m['rx_required'] ? ' <span class="tag rx">Rx</span>' : '' ?></td>
 <td><?= e($m['generic_name']) ?></td><td><?= e($m['category']) ?></td><td><?= e($m['shelf']) ?></td><td><?= e($m['unit']) ?></td><td class="r"><?= money($m['sell_price']) ?></td>
 <td class="r"><?= (int)$m['on_hand'] ?><?= $m['on_hand'] == 0 ? ' <span class="tag bad">Out</span>' : ($m['on_hand'] <= $m['reorder_level'] ? ' <span class="tag warn">Low</span>' : '') ?></td></tr><?php endforeach ?></table>

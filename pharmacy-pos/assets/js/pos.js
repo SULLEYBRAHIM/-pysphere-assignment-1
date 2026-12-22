@@ -7,7 +7,7 @@
   const csrf = document.querySelector('meta[name=csrf]').content;
   const methods = ['cash', 'card', 'mobile'];
 
-  let cart = [];        // {id, label, unit, price, taxBp, rx, stock, qty}
+  let cart = [];        // {id, label, unit, image, price, taxBp, rx, stock, qty}
   let customer = null;  // {id, name, allergies}
   let heldId = null;    // set while a recalled cart is open
   let token = newToken();
@@ -77,12 +77,13 @@
     if (!r.items.length) { note($('results'), q ? `Nothing matches "${q}".` : 'No medicines on sale yet.'); return; }
     $('results').replaceChildren(...r.items.map((m) => {
       const out = Number(m.on_hand) === 0;
+      const name = el('strong', { textContent: label(m) });
       const b = el('button', { type: 'button', className: 'med', disabled: out, onclick: () => { add(m); $('search').select(); } },
-        el('strong', { textContent: label(m) }),
+        el('img', { src: m.image, alt: '', loading: 'lazy' }), name,
         el('span', { className: 'price', textContent: money(toCents(m.sell_price)) }),
         el('small', { textContent: [m.generic_name, m.unit, m.shelf && 'shelf ' + m.shelf].filter(Boolean).join(', ') }),
         el('small', { className: 'stock', textContent: out ? 'Out of stock' : m.on_hand + ' in stock' }));
-      if (Number(m.rx_required)) b.firstChild.append(' ', el('span', { className: 'tag rx', textContent: 'Rx' }));
+      if (Number(m.rx_required)) name.append(' ', el('span', { className: 'tag rx', textContent: 'Rx' }));
       return b;
     }));
   }
@@ -96,7 +97,7 @@
   });
 
   // --- Cart ---------------------------------------------------------------
-  const toLine = (m, qty) => ({ id: Number(m.id), label: label(m), unit: m.unit, price: toCents(m.sell_price), taxBp: toCents(m.tax_rate), rx: !!Number(m.rx_required), stock: Number(m.on_hand), qty });
+  const toLine = (m, qty) => ({ id: Number(m.id), label: label(m), unit: m.unit, image: m.image, price: toCents(m.sell_price), taxBp: toCents(m.tax_rate), rx: !!Number(m.rx_required), stock: Number(m.on_hand), qty });
   function add(m) {
     const fresh = toLine(m, 1);
     const line = cart.find((l) => l.id === fresh.id);
@@ -114,6 +115,7 @@
       $('lines').replaceChildren(...cart.map((l) => {
         const over = l.qty > l.stock;
         const n = el('div', { className: 'line' + (over ? ' over' : '') },
+          el('img', { className: 'thumb', src: l.image, alt: '', width: 44, height: 44 }),
           el('div', { className: 'what' }, el('strong', { textContent: l.label }), el('small', { textContent: `${money(l.price)} per ${l.unit}` })),
           el('div', { className: 'qty' },
             el('button', { type: 'button', textContent: '−', ariaLabel: 'One less ' + l.label, onclick: () => setQty(l, l.qty - 1) }),
@@ -229,6 +231,7 @@
         approver: { username: f.approver_username.value, password: f.approver_password.value },
       });
       $('pay-dialog').close();
+      $('done-number').textContent = r.number;
       $('done-change').textContent = 'Change ' + money(toCents(r.change));
       $('receipt-frame').src = 'receipt.php?id=' + r.id;
       reset();

@@ -112,18 +112,21 @@ function checkout(array $in, array $user): int
 
             [$pay, $tendered, $change] = settle($in['payments'] ?? [], $priced['total']);
 
+            $now = date('Y-m-d H:i:s');
             $saleId = insert('sales', [
                 'client_token' => $token, 'user_id' => $user['id'], 'shift_id' => $shift['id'], 'customer_id' => $customer,
                 'subtotal' => dec($priced['subtotal']), 'discount' => dec($priced['discount']), 'tax' => dec($priced['tax']),
                 'total' => dec($priced['total']), 'tendered' => dec($tendered), 'change_due' => dec($change),
                 'rx_patient' => $rx['patient'], 'rx_prescriber' => $rx['prescriber'], 'rx_reference' => $rx['reference'],
-                'rx_approved_by' => $approver, 'created_at' => date('Y-m-d H:i:s'),
+                'rx_approved_by' => $approver, 'created_at' => $now,
             ]);
+            $txn = txn_no('TXN', $saleId, $now);
+            update('sales', $saleId, ['txn_no' => $txn]);
             foreach ($pay as $method => $amt) if ($amt > 0) insert('sale_payments', ['sale_id' => $saleId, 'method' => $method, 'amount' => dec($amt)]);
 
             $priceOf = array_combine(array_keys($qtys), $priced['lines']);
             ksort($qtys); // every checkout locks medicines in the same order
-            foreach ($qtys as $id => $q) sell_line($saleId, $meds[$id], $q, $priceOf[$id], (int)$user['id']);
+            foreach ($qtys as $id => $q) sell_line($saleId, $txn, $meds[$id], $q, $priceOf[$id], (int)$user['id']);
 
             if (!empty($in['held_id'])) run('DELETE FROM held_sales WHERE id=? AND user_id=?', [(int)$in['held_id'], $user['id']]);
             return $saleId;
@@ -153,7 +156,7 @@ function settle($payments, int $total): array
 }
 
 /** Takes stock for one cart line, earliest expiry first. */
-function sell_line(int $saleId, array $med, int $qty, array $price, int $userId): void
+function sell_line(int $saleId, string $txn, array $med, int $qty, array $price, int $userId): void
 {
     $batches = rows('SELECT * FROM batches WHERE medicine_id=? AND qty>0 AND expiry_date>CURDATE() ORDER BY expiry_date, id FOR UPDATE', [$med['id']]);
     $have = array_sum(array_column($batches, 'qty'));
@@ -173,26 +176,32 @@ function sell_line(int $saleId, array $med, int $qty, array $price, int $userId)
             'qty' => $n, 'unit_price' => $med['sell_price'], 'unit_cost' => $b['unit_cost'], 'tax_rate' => $med['tax_rate'],
             'discount' => dec($d), 'tax' => dec($t), 'line_total' => dec($unit * $n - $d + $t),
         ]);
-        move_stock($b, -$n, 'sale', sale_no($saleId), '', $userId);
+        move_stock($b, -$n, 'sale', $txn, '', $userId);
     }
 }
 
-/** $items is [sale_item_id => qty]; $restock is a list of sale_item_ids going back on the shelf. */
-function return_sale(int $saleId, array $items, array $restock, string $method, string $reason, array $user): int
+/**
+ * Refunds a sale, in full or in part. Units go back into the batch they came
+ * from, and the money comes off the refunder's drawer, the day's takings and profit.
+ * $items: [sale_item_id => qty], or null for everything not yet returned.
+ * $damaged: sale_item_ids that must NOT go back to stock.
+ */
+function return_sale(int $saleId, ?array $items, array $damaged, string $method, string $reason, array $user): int
 {
     if (!isset(METHODS[$method])) throw new UserError('Choose how the money is refunded.');
     $reason = required($reason, 'Reason', 255);
-    return tx(function () use ($saleId, $items, $restock, $method, $reason, $user) {
+    return tx(function () use ($saleId, $items, $damaged, $method, $reason, $user) {
         $shift = open_shift((int)$user['id'], true);
         if (!$shift) throw new UserError('Open your cash drawer before refunding.');
-        if (!row('SELECT id FROM sales WHERE id=? FOR UPDATE', [$saleId])) throw new UserError('That sale does not exist.');
+        $sale = row('SELECT id, txn_no FROM sales WHERE id=? FOR UPDATE', [$saleId]);
+        if (!$sale) throw new UserError('That sale does not exist.');
         $lines = [];
         $total = $tax = 0;
         foreach (rows('SELECT * FROM sale_items WHERE sale_id=? ORDER BY medicine_id, id', [$saleId]) as $it) {
-            $n = whole($items[$it['id']] ?? 0 ?: 0, 'Return quantity', 0);
-            if ($n === 0) continue;
             $was = (int)$it['returned_qty'];
             $sold = (int)$it['qty'];
+            $n = $items === null ? $sold - $was : whole($items[$it['id']] ?? 0 ?: 0, 'Return quantity', 0);
+            if ($n === 0) continue;
             if ($was + $n > $sold) throw new UserError($it['description'] . ': only ' . ($sold - $was) . ' left to return.');
             // Cumulative rounding: returning everything in steps refunds exactly what was paid.
             $part = fn($col) => div_round(cents($it[$col]) * ($was + $n), $sold) - div_round(cents($it[$col]) * $was, $sold);
@@ -200,16 +209,22 @@ function return_sale(int $saleId, array $items, array $restock, string $method, 
             $total += $part('line_total');
             $tax += $part('tax');
         }
-        if (!$lines) throw new UserError('Enter a quantity to return on at least one item.');
+        if (!$lines) throw new UserError($items === null ? 'Everything on this sale is already refunded.' : 'Enter a quantity to return on at least one item.');
+        if ($method === 'cash' && ($have = shift_totals($shift)['expected']) < $total) {
+            throw new UserError('Your drawer holds ' . money(dec($have)) . ' but this refund is ' . money(dec($total)) . '. Refund another way, or from a drawer with enough cash.');
+        }
+        $now = date('Y-m-d H:i:s');
         $rid = insert('sale_returns', ['sale_id' => $saleId, 'user_id' => $user['id'], 'shift_id' => $shift['id'], 'method' => $method,
-            'reason' => $reason, 'tax' => dec($tax), 'total' => dec($total), 'created_at' => date('Y-m-d H:i:s')]);
+            'reason' => $reason, 'tax' => dec($tax), 'total' => dec($total), 'created_at' => $now]);
+        $no = txn_no('RFD', $rid, $now);
+        update('sale_returns', $rid, ['refund_no' => $no]);
         foreach ($lines as [$it, $n, $amt, $t]) {
-            $back = in_array((string)$it['id'], array_map('strval', $restock), true);
+            $back = !in_array((string)$it['id'], array_map('strval', $damaged), true);
             insert('sale_return_items', ['return_id' => $rid, 'sale_item_id' => $it['id'], 'qty' => $n, 'tax' => dec($t), 'amount' => dec($amt), 'restocked' => (int)$back]);
             run('UPDATE sale_items SET returned_qty=returned_qty+? WHERE id=?', [$n, $it['id']]);
-            if ($back) move_stock(['id' => $it['batch_id'], 'medicine_id' => $it['medicine_id']], $n, 'return', sale_no($saleId), $reason, (int)$user['id']);
+            if ($back) move_stock(['id' => $it['batch_id'], 'medicine_id' => $it['medicine_id']], $n, 'return', $no, $reason, (int)$user['id']);
         }
-        audit('refund', sale_no($saleId) . ' ' . dec($total) . ' ' . $method . ': ' . $reason);
+        audit('refund', $no . ' for ' . $sale['txn_no'] . ' ' . dec($total) . ' ' . $method . ': ' . $reason);
         return $rid;
     });
 }

@@ -67,6 +67,7 @@ CREATE TABLE medicines (
   strength VARCHAR(50) NOT NULL DEFAULT '',
   form VARCHAR(50) NOT NULL DEFAULT '',
   unit VARCHAR(30) NOT NULL DEFAULT 'pack',
+  image VARCHAR(80) NOT NULL DEFAULT '', -- file in uploads/, or blank for the drawn pack
   category_id INT UNSIGNED NULL,
   sell_price DECIMAL(12,2) NOT NULL,
   tax_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
@@ -143,6 +144,7 @@ CREATE TABLE shifts (
 
 CREATE TABLE sales (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  txn_no VARCHAR(40) NULL UNIQUE, -- TXN-date-number-check, set in the same transaction
   client_token CHAR(32) NOT NULL UNIQUE,
   user_id INT UNSIGNED NOT NULL,
   shift_id INT UNSIGNED NOT NULL,
@@ -196,6 +198,7 @@ CREATE TABLE sale_payments (
 
 CREATE TABLE sale_returns (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  refund_no VARCHAR(40) NULL UNIQUE,
   sale_id INT UNSIGNED NOT NULL,
   user_id INT UNSIGNED NOT NULL,
   shift_id INT UNSIGNED NOT NULL,
@@ -247,6 +250,9 @@ INSERT INTO settings (name, value) VALUES
 ('store_address', ''),
 ('store_phone', ''),
 ('license_no', ''),
+('tax_id', ''),
+('logo', ''),
+('return_policy', ''),
 ('currency', '$'),
 ('receipt_footer', 'Keep all medicines out of reach of children.'),
 ('expiry_warning_days', '90'),

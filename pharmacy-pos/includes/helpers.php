@@ -90,7 +90,23 @@ function med_label(array $m): string
     return trim($m['name'] . ' ' . $m['strength'] . ' ' . $m['form']);
 }
 
-function sale_no($id): string { return 'S-' . str_pad((string)$id, 6, '0', STR_PAD_LEFT); }
+/**
+ * Transaction ID: TXN-20261222-000017-42. Date, running number, then two check
+ * digits (ISO 7064 mod 97), so a mistyped ID is caught instead of finding
+ * someone else's receipt. upgrade_2.sql has the same formula.
+ */
+function txn_no(string $prefix, int $id, string $createdAt): string
+{
+    $date = date('Ymd', strtotime($createdAt));
+    $num = str_pad((string)$id, 6, '0', STR_PAD_LEFT);
+    return "$prefix-$date-$num-" . str_pad((string)(98 - (int)($date . $num . '00') % 97), 2, '0', STR_PAD_LEFT);
+}
+
+/** True for a well-formed TXN- or RFD- ID whose check digits are right. */
+function txn_valid(string $no): bool
+{
+    return (bool)preg_match('/^(TXN|RFD)-(\d{8})-(\d{6,10})-(\d{2})$/', $no, $m) && (int)($m[2] . $m[3] . $m[4]) % 97 === 1;
+}
 
 /** Sends rows as CSV. Cells starting with =,+,-,@ are quoted so Excel won't run them. */
 function send_csv(string $file, array $head, array $rows): void

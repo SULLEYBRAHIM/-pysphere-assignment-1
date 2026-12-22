@@ -53,6 +53,8 @@ function is_post(): bool
     if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
         if (defined('API')) json_out(['error' => 'The page is out of date. Reload it and try again.'], 419);
         http_response_code(419);
+        // PHP empties $_POST when an upload is over post_max_size.
+        if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) exit('That file is too large to upload. Go back and choose a smaller picture.');
         exit('The form expired. Go back, reload the page and try again.');
     }
     return true;

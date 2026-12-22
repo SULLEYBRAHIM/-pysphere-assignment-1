@@ -7,7 +7,7 @@ if ($id && !$m) { flash('That medicine was not found.', 'err'); redirect('medici
 $error = '';
 $f = $m ?? ['barcode' => '', 'name' => '', 'generic_name' => '', 'strength' => '', 'form' => '', 'unit' => 'pack', 'category_id' => '', 'sell_price' => '', 'tax_rate' => '0', 'reorder_level' => 10, 'shelf' => '', 'rx_required' => 0, 'active' => 1];
 if (is_post()) {
-    foreach ($f as $k => $_) if (!in_array($k, ['id', 'created_at'], true)) $f[$k] = post($k);
+    foreach ($f as $k => $_) if (!in_array($k, ['id', 'created_at', 'image'], true)) $f[$k] = post($k);
     try {
         $price = cents($f['sell_price']);
         if ($f['sell_price'] === '' || $price < 0 || $price > 100000000) throw new UserError('Selling price must be between 0 and 1,000,000.');
@@ -26,6 +26,10 @@ if (is_post()) {
             'shelf' => limited($f['shelf'], 'Shelf', 50),
             'rx_required' => (int)($f['rx_required'] === '1'), 'active' => (int)($f['active'] === '1'),
         ];
+        $old = $m['image'] ?? '';
+        $new = save_upload('photo', 'med');
+        if ($new !== null) $data['image'] = $new;
+        elseif (post('remove_photo') === '1') $data['image'] = '';
         if ($id) {
             update('medicines', $id, $data);
             if ($m['sell_price'] !== $data['sell_price']) audit('price_change', med_label($m) . ": {$m['sell_price']} to {$data['sell_price']}");
@@ -33,11 +37,13 @@ if (is_post()) {
             $id = insert('medicines', $data);
             audit('medicine_added', med_label($data));
         }
+        if ($old !== '' && isset($data['image'])) delete_upload($old);
         flash($m ? 'Saved.' : 'Medicine added. Record a purchase to put stock on the shelf.');
         redirect("medicine.php?id=$id");
     } catch (UserError $ex) {
         $error = $ex->getMessage();
     } catch (PDOException $ex) {
+        if (!empty($new)) delete_upload($new); // saved to disk, but the row was refused
         if (!is_duplicate($ex)) throw $ex;
         $error = 'Another medicine already has that barcode.';
     }
@@ -45,7 +51,10 @@ if (is_post()) {
 $cats = array_column(rows('SELECT id, name FROM categories ORDER BY name'), 'name', 'id');
 page_header($m ? med_label($m) : 'Add medicine');
 if ($error) echo '<div class="flash err" role="alert">' . e($error) . '</div>'; ?>
-<form method="post" class="panel"><?= csrf_field() ?>
+<form method="post" class="panel" enctype="multipart/form-data"><?= csrf_field() ?>
+<div class="photo"><img id="photo-preview" src="<?= e($m ? med_image($m) : 'assets/icon.svg') ?>" alt="Picture shown at the till" width="120" height="120">
+<div><label class="field"><span>Photo</span><input type="file" name="photo" accept="image/jpeg,image/png,image/webp" data-preview="photo-preview"><small>JPG, PNG or WebP. Without one, the till shows a drawn pack with the medicine's name.</small></label>
+<?= $m && $m['image'] !== '' ? check('Remove this photo', 'remove_photo', false) : '' ?></div></div>
 <div class="grid">
 <?= field('Name', 'name', $f['name'], ['required' => true, 'maxlength' => 150]) ?>
 <?= field('Generic name', 'generic_name', $f['generic_name'], ['maxlength' => 150]) ?>

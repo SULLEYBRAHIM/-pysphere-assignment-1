@@ -56,7 +56,7 @@ page_header('Sell', '<button type="button" class="btn" id="held-open">Held sales
 </form></dialog>
 
 <dialog id="held-dialog"><h2>Held sales</h2><div id="held-list"></div><div class="row"><button type="button" class="btn" data-close>Close</button></div></dialog>
-<dialog id="done-dialog"><h2>Sale complete</h2><p class="change" id="done-change"></p>
+<dialog id="done-dialog"><h2>Sale complete</h2><p id="done-number"></p><p class="change" id="done-change"></p>
   <iframe id="receipt-frame" title="Receipt"></iframe>
   <div class="row"><button type="button" class="btn" id="print">Print receipt</button><button type="button" class="btn main" data-close>Next sale</button></div></dialog>
 <?php page_footer('assets/js/pos.js');

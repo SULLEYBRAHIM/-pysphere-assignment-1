@@ -1,0 +1,5 @@
+# Only images are ever served from here, and nothing here is ever executed.
+Options -Indexes
+<FilesMatch "^(?!.*\.(jpg|png|webp)$).*$">
+  Require all denied
+</FilesMatch>
