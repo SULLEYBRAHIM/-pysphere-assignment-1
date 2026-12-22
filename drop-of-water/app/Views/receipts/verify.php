@@ -1,0 +1,6 @@
+<?php if (!$r): ?><h1>This receipt is not genuine</h1><p>No receipt with this code was issued here. Do not accept it as proof of payment. Ask the office to look up the receipt number.</p>
+<?php else: $d = $r['data']; $words = explode(' ', $d['member_name']);
+$masked = implode(' ', array_map(static fn ($w) => mb_substr($w, 0, 1) . str_repeat('•', max(1, mb_strlen($w) - 1)), $words)); ?>
+<?php if ($r['status'] === 'reversed'): ?><h1>This receipt was cancelled</h1><p>The payment was reversed after the receipt was issued. It is no longer proof of payment.</p><?php else: ?><h1>This receipt is genuine</h1><p>Compare these details with the paper copy.</p><?php endif ?>
+<dl class="rows"><div><dt>Receipt number</dt><dd><?= e($r['receipt_no']) ?></dd></div><div><dt>Type</dt><dd><?= e(ucfirst($d['type'])) ?></dd></div><div><dt>Amount</dt><dd><?= money($d['amount']) ?></dd></div><div><dt>Date</dt><dd><?= fdatetime($d['date']) ?></dd></div><div><dt>Member</dt><dd><?= e($masked) ?></dd></div><div><dt>Member ID ends in</dt><dd><?= e(substr($d['member_no'], -4)) ?></dd></div><?php if ($d['type'] === 'contribution'): ?><div><dt>Days covered</dt><dd><?= (int) $d['days_covered'] ?></dd></div><?php endif ?></dl>
+<?php endif ?>

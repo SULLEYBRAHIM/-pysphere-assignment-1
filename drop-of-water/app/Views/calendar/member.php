@@ -1,0 +1,3 @@
+<?php use App\Core\{Auth, View}; $mine = Auth::isMember(); ?>
+<div class="head"><div><h1><?= e(fdate("$month-01", 'F Y')) ?></h1><p><?php if (!$mine): ?><a href="<?= url('/members/' . $member['id']) ?>"><?= e($member['full_name']) ?></a> · <?php endif ?>Paid up to <?= fdate($member['covered_until']) ?> · Next payment <?= fdate($member['next_payment_date']) ?></p></div><?= View::partial('partials/month_nav', ['month' => $month, 'path' => $base, 'query' => $mine ? [] : ['member' => $member['id']]]) ?></div>
+<section class="card" style="max-width:860px"><div class="body"><?= View::partial('partials/month', ['days' => $days, 'member' => $member]) ?></div></section><?= View::partial('partials/day_dialog') ?>

@@ -1,0 +1,7 @@
+/config/config.local.php
+/storage/app.key
+/storage/setup-code.txt
+/storage/*.lock
+/vendor/setasign/tfpdf/font/unifont/*.php
+!/vendor/setasign/tfpdf/font/unifont/ttfonts.php
+/vendor/setasign/tfpdf/font/unifont/*.dat

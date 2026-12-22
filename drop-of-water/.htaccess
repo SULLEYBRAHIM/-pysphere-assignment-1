@@ -1,0 +1,11 @@
+# Sends every request into /public so application files are never served directly.
+Options -Indexes
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^public/ - [L]
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+<IfModule !mod_rewrite.c>
+    # Without rewriting nothing here may be reached; use a virtual host on /public instead.
+    Require all denied
+</IfModule>

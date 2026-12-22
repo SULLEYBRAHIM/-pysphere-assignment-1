@@ -1,0 +1,17 @@
+Options -Indexes
+Require all granted
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js|svg|png|woff2)$">
+        Header set Cache-Control "public, max-age=31536000"
+        Header set X-Content-Type-Options "nosniff"
+    </FilesMatch>
+</IfModule>
+<IfModule mod_php.c>
+    php_value upload_max_filesize 4M
+    php_value post_max_size 6M
+</IfModule>
