@@ -15,4 +15,4 @@ Sample logins (only if you did step 4):
    pharmacist / pharma123
    cashier    / cashier123
 
-README.md explains photos, receipts, roles and backups.
+docs\Pharmacy-POS-Manual.pdf is the full guide, with pictures.

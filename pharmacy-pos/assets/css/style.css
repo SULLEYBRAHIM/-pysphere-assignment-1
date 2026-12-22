@@ -10,7 +10,7 @@ a{color:var(--green)}small{color:var(--soft)}
 .brand{display:flex;gap:10px;align-items:center;font-weight:700;color:var(--ink);text-decoration:none;padding:4px 8px 16px}
 .side nav{flex:1}.side nav a{display:block;padding:8px 10px;border-radius:6px;color:var(--ink);text-decoration:none}
 .side nav a:hover{background:var(--bg)}.side nav a.on{background:var(--mint);color:var(--green-d);font-weight:600}
-.who{border-top:1px solid var(--line);padding:12px 8px 0;margin-top:10px}.who a{color:inherit;text-decoration:none}.who form{margin-top:6px}
+.who{border-top:1px solid var(--line);padding:12px 8px 0;margin-top:10px}.who a{color:inherit;text-decoration:none}.who form,.who p{margin-top:6px}.who a.help{color:var(--green);text-decoration:underline}
 main{padding:20px 26px 40px;min-width:0}
 .top{display:flex;align-items:center;gap:12px;margin-bottom:18px}.top h1{flex:1;min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn,.menu{display:inline-block;font:inherit;font-weight:600;padding:8px 14px;border:1px solid #b9c5bf;border-radius:6px;background:#fff;color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap}

@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Pharmacy POS user manual</title>
+<style>
+@page{size:A4;margin:20mm 20mm 22mm;@bottom-left{content:"Pharmacy POS user manual";font:9pt Inter,"Segoe UI",sans-serif;color:#5b6b65}@bottom-right{content:counter(page);font:600 9pt Inter,"Segoe UI",sans-serif;color:#17231f}}
+@page cover{margin:0;@bottom-left{content:none}@bottom-right{content:none}}
+*{box-sizing:border-box}body{margin:0;font:10.8pt/1.55 Inter,"Segoe UI",Arial,sans-serif;color:#17231f}
+.cover{page:cover;width:210mm;height:297mm;background:#0f5a3e;color:#fff;position:relative;overflow:hidden;break-after:page}
+.cover .t{position:absolute;left:20mm;top:24mm;right:20mm}.cover .mark{width:17mm;height:17mm}
+.cover h1{font-size:62pt;line-height:.98;letter-spacing:-.035em;margin:15mm 0 7mm;font-weight:800}.cover p{font-size:16pt;line-height:1.4;margin:0;max-width:138mm;color:#d5ebe1}
+.shelf{position:absolute;left:0;right:0;height:58mm;background:#e2f1ea;border-bottom:5mm solid #fff;display:flex;align-items:flex-end;justify-content:space-around;padding:0 8mm;overflow:hidden}
+.shelf img{height:47mm;margin-bottom:-4.4mm}.shelf.a{bottom:78mm}.shelf.b{bottom:11mm}.shelf img.box{margin-bottom:-13.7mm}
+.cover .ed{position:absolute;left:20mm;bottom:3.4mm;font-size:9pt;color:#d5ebe1}
+h2{font-size:25pt;letter-spacing:-.025em;line-height:1.1;margin:0 0 5mm;break-before:page;break-after:avoid}h2 b{display:block;font-size:11pt;letter-spacing:0;color:#17714f;margin-bottom:2mm}
+h3{font-size:13pt;margin:6.5mm 0 1.5mm;break-after:avoid}p{margin:0 0 3mm;orphans:3;widows:3}ol,ul{margin:0 0 4mm;padding-left:6mm}li{margin-bottom:1.4mm;padding-left:1mm}li::marker{color:#17714f;font-weight:700}
+figure{margin:4mm 0 5mm;break-inside:avoid}figure img{display:block;max-width:100%;border:.3mm solid #c9d3ce;border-radius:1.5mm}figcaption{font-size:9pt;color:#5b6b65;margin-top:1.5mm}
+.s img{width:88mm}.m img{width:125mm}.pair{display:flex;gap:9mm;align-items:flex-start;justify-content:center}.pair img{width:62mm}
+.note{border-left:1.2mm solid #17714f;background:#eef6f2;padding:3mm 4.5mm;margin:4mm 0;break-inside:avoid}.note.w{border-color:#a92a22;background:#fdf0ee}.note p:last-child{margin:0}
+table{border-collapse:collapse;width:100%;margin:3mm 0 5mm;font-size:10pt}tr,table{break-inside:avoid}a{color:#17714f}th,td{text-align:left;padding:2mm 4mm 2mm 0;border-bottom:.25mm solid #d3dcd7;vertical-align:top}th{color:#5b6b65;font-size:9pt}
+code,kbd{font:.9em "DejaVu Sans Mono",Consolas,monospace}code{background:#eef2f0;padding:.2mm 1mm;border-radius:.6mm;overflow-wrap:anywhere}kbd{border:.3mm solid #8a9a93;border-radius:.8mm;padding:.2mm 1.4mm}pre{background:#eef2f0;padding:3mm 4mm;font:8.6pt/1.5 "DejaVu Sans Mono",Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:1mm}
+.toc h2{break-before:auto}.toc ol{list-style:none;padding:0}.toc li{margin:0;padding:0;border-bottom:.25mm solid #d3dcd7}.toc a{display:grid;grid-template-columns:10mm 1fr auto;padding:2.35mm 0;color:inherit;text-decoration:none;font-size:11.5pt}.toc a i{font-style:normal;color:#17714f;font-weight:700}.toc a span{font-variant-numeric:tabular-nums}
+.box{list-style:none;padding:0}.box li{padding:2mm 0 2mm 9mm;border-bottom:.25mm solid #d3dcd7;position:relative;margin:0}.box li:before{content:"";position:absolute;left:0;top:2.7mm;width:4.2mm;height:4.2mm;border:.4mm solid #17231f;border-radius:.6mm}
+</style></head><body>
+<section class="cover"><div class="t"><svg class="mark" viewBox="0 0 32 32"><path d="M10 0h12v10h10v12H22v10H10V22H0V10h10z" fill="#fff"/></svg>
+<h1>Pharmacy<br>POS</h1><p>User manual. How to set up the shop, sell, refund, keep stock in date and close the day.</p></div>
+<div class="shelf a"><img class="box" src="img/tab.svg" alt=""><img src="img/syr.svg" alt=""><img class="box" src="img/cap.svg" alt=""><img src="img/vit.svg" alt=""></div>
+<div class="shelf b"><img src="img/san.svg" alt=""><img class="box" src="img/ome.svg" alt=""><img src="img/cream.svg" alt=""><img class="box" src="img/band.svg" alt=""></div></section>
+
+<section class="toc"><h2>Contents</h2><ol id="toc"></ol></section>
+
+<h2 id="c1">Before you start</h2>
+<p>Pharmacy POS runs on one computer in the shop. You use it in a web browser such as Chrome or Edge. It doesn't need the internet once it is installed.</p>
+<h3>What you need</h3>
+<ul><li>A Windows, Mac or Linux computer with XAMPP installed. XAMPP is free and provides the web server and database.</li>
+<li>Optional: a USB barcode scanner. Any model that types the code and presses Enter works without setup.</li>
+<li>Optional: a receipt printer that takes 80 mm paper. A normal printer works too.</li></ul>
+<h3>Who can do what</h3>
+<p>Each person signs in with their own account. The account's role decides which pages they see.</p>
+<table><tr><th>Task</th><th>Cashier</th><th>Pharmacist</th><th>Administrator</th></tr>
+<tr><td>Sell, print receipts, add customers</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Open and close their own cash drawer</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>See sales</td><td>Their own</td><td>All</td><td>All</td></tr>
+<tr><td>Approve prescription medicines</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Refund a sale</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Edit medicines, stock, purchases and suppliers</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>See reports</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Manage users, settings and the audit log</td><td>No</td><td>No</td><td>Yes</td></tr></table>
+<h3>Three ideas worth knowing</h3>
+<p><strong>Stock lives in batches.</strong> Every delivery is saved with its batch number and expiry date. A new medicine shows 0 in stock until you record a delivery of it.</p>
+<p><strong>The oldest stock goes first.</strong> When you sell, the system takes units from the batch that expires soonest. It refuses to sell expired units. Pick the matching pack from the shelf.</p>
+<p><strong>Sales are never deleted.</strong> A mistake is corrected with a refund, so the record of what happened stays complete.</p>
+
+<h2 id="c2">Install it</h2>
+<ol><li>Unzip <code>pharmacy-pos.zip</code>. Copy the <code>pharmacy-pos</code> folder into <code>C:\xampp\htdocs\</code>.</li>
+<li>Open the XAMPP Control Panel. Click Start beside Apache, then beside MySQL.</li>
+<li>In your browser, open <code>http://localhost/phpmyadmin</code>.</li>
+<li>Click Import at the top. Choose the file <code>pharmacy_pos.sql</code> from the <code>pharmacy-pos\database</code> folder, then run the import.</li>
+<li>To practise first, import <code>demo_data.sql</code> the same way. It adds 16 sample medicines and two sample staff accounts.</li>
+<li>Open <code>http://localhost/pharmacy-pos/</code>. You should see the sign-in page.</li></ol>
+<div class="note w"><p><strong>Don't import the sample data into your real shop.</strong> Its prices and batch numbers are invented. If you practised with it, delete the <code>pharmacy_pos</code> database in phpMyAdmin and import <code>pharmacy_pos.sql</code> again before you open.</p></div>
+<h3>Set your time zone</h3>
+<p>The time zone decides which day a sale belongs to and when a batch counts as expired. It starts as UTC.</p>
+<ol><li>In the <code>pharmacy-pos</code> folder, copy <code>config.local.example.php</code> and name the copy <code>config.local.php</code>.</li>
+<li>Open the copy in Notepad. Change <code>'UTC'</code> to your zone, for example <code>'Africa/Lagos'</code>, <code>'Africa/Accra'</code>, <code>'Asia/Manila'</code> or <code>'America/New_York'</code>.</li>
+<li>Save the file and reload the page.</li></ol>
+<h3>Turn on photo resizing</h3>
+<p>In the XAMPP Control Panel, click Config beside Apache and open <code>php.ini</code>. Find <code>;extension=gd</code>, remove the semicolon, save, then stop and start Apache. Photos still upload without this, but they aren't shrunk.</p>
+
+<h2 id="c3">Sign in and set up your shop</h2>
+<figure class="s"><img src="img/login.jpg" alt="Sign-in page"></figure>
+<ol><li>Sign in with username <code>admin</code> and password <code>admin123</code>.</li>
+<li>The system asks for a new password straight away. Use at least 8 characters and keep it private.</li>
+<li>Open Settings. Fill in your store name, address, phone and currency symbol. These print on every receipt.</li>
+<li>Click Save.</li></ol>
+<figure><img src="img/settings.jpg" alt="Settings page"><figcaption>Settings. Only an administrator can open this page.</figcaption></figure>
+<table><tr><th>Setting</th><th>What it does</th></tr>
+<tr><td>Logo on receipts</td><td>Prints at the top of each receipt. Black on white prints best.</td></tr>
+<tr><td>Return policy, receipt footer</td><td>Your own words, printed at the bottom of sales receipts.</td></tr>
+<tr><td>Warn about expiry</td><td>How many days ahead the dashboard starts listing a batch. It starts at 90.</td></tr>
+<tr><td>Most a cashier can discount</td><td>A percentage limit. It starts at 10. Pharmacists and administrators have no limit.</td></tr>
+<tr><td>A pharmacist must sign</td><td>When ticked, a cashier needs a pharmacist's password to sell a prescription medicine.</td></tr></table>
+
+<h2 id="c4">Add staff accounts</h2>
+<p>Give every person their own account. Each sale, refund and stock change is recorded under the account that made it, so a shared password makes those records useless.</p>
+<ol><li>Open Users.</li><li>Fill in the person's full name, a username and their role.</li><li>Type a temporary password and click Save.</li><li>Tell them the password. They choose their own when they first sign in.</li></ol>
+<figure><img src="img/users.jpg" alt="Users page"></figure>
+<h3>When someone leaves</h3><p>Click their name, untick Active and save. They can't sign in any more, and their past sales stay in the records.</p>
+<h3>When someone forgets their password</h3><p>Click their name, type a new temporary password in Reset password and save. If the administrator's own password is lost, see <a href="#c15">If something goes wrong</a>.</p>
+
+<h2 id="c5">Add medicines and photos</h2>
+<p>Open Medicines and click Add medicine.</p>
+<figure><img src="img/medicine.jpg" alt="Medicine page"><figcaption>A medicine's page. Its batches and stock history are further down.</figcaption></figure>
+<table><tr><th>Field</th><th>What to enter</th></tr>
+<tr><td>Name, generic name, strength, form</td><td>For example Panadol, Paracetamol, 500 mg, Tablet. The till can search by name or generic name.</td></tr>
+<tr><td>Sold as</td><td>The unit you sell and count, such as "strip of 10" or "bottle". Stock, price and cost are all per this unit.</td></tr>
+<tr><td>Barcode</td><td>Click the box and scan the pack.</td></tr>
+<tr><td>Selling price</td><td>The price of one unit, before tax.</td></tr>
+<tr><td>Tax %</td><td>Added at the till. Use 0 if the medicine isn't taxed.</td></tr>
+<tr><td>Reorder level</td><td>At this quantity or below, the medicine is listed as low stock.</td></tr>
+<tr><td>Needs a prescription</td><td>Tick it for prescription-only medicines. The till then asks for the prescription details.</td></tr></table>
+<div class="note"><p><strong>Selling both strips and single tablets?</strong> Add them as two medicines, such as "strip of 10" and "single tablet". The system doesn't split a pack for you.</p></div>
+<h3>Add a photo</h3><p>On the medicine's page, choose a JPG, PNG or WebP picture beside Photo, then click Save. Until you add one, the till shows a drawn pack with the medicine's name.</p>
+<h3>Stop selling a medicine</h3><p>Untick On sale and save. It disappears from the till but stays in your old sales and reports.</p>
+
+<h2 id="c6">Receive stock</h2>
+<p>Do this every time a delivery arrives. It is the only way to add new stock.</p>
+<ol><li>Open Suppliers and add the supplier, if they aren't there yet.</li>
+<li>Open Purchases and click Receive stock.</li>
+<li>Choose the supplier and type their invoice number.</li>
+<li>For each medicine, enter the batch number and expiry date printed on the pack, the quantity and the cost of one unit. Click Add another medicine for more lines.</li>
+<li>In Paid now, type what you paid the supplier today. Leave it empty if you paid nothing.</li>
+<li>Check the total against the paper invoice, then click Receive stock.</li></ol>
+<figure><img src="img/receive.jpg" alt="Receive stock page"></figure>
+<p>If a pack shows only a month and year, enter the last day of that month, unless your local rules say otherwise. The system refuses a delivery that has already expired.</p>
+<h3>Pay a supplier later</h3><p>In Purchases, set Show to Still owed. Open the delivery, type the amount and click Record payment. The Suppliers page shows what you owe each one.</p>
+
+<h2 id="c7">Open your cash drawer</h2>
+<p>Everyone who sells opens their own drawer first. This lets the system work out how much cash should be there at the end.</p>
+<figure class="s"><img src="img/open.jpg" alt="Open your drawer"></figure>
+<ol><li>Click Sell, or open Cash drawer.</li><li>Count the cash in the drawer and type the amount.</li><li>Click Open and start selling.</li></ol>
+
+<h2 id="c8">Make a sale</h2>
+<figure><img src="img/till.jpg" alt="The till"><figcaption>The till. Medicines are on the left and the cart is on the right.</figcaption></figure>
+<ol><li>Scan the barcode, or type part of the name and click the medicine. Scan again to add one more.</li>
+<li>Change a quantity with the minus and plus buttons, or type it.</li>
+<li>To record who is buying, type their name or phone number under Customer and pick them. Leave it empty for a walk-in.</li>
+<li>To give a discount, type it and choose percent or a fixed amount.</li>
+<li>Click Take payment.</li></ol>
+<div class="note w"><p><strong>Read the red allergy box.</strong> If the customer has allergies on file, the till shows them. It does not compare them with the medicines in the cart, and it doesn't check drug interactions. The pharmacist must.</p></div>
+<h3>Take the money</h3>
+<figure class="s"><img src="img/pay.jpg" alt="Take payment"></figure>
+<ol><li>Type what the customer gives you. The change is worked out for you.</li>
+<li>To split a payment, type each part. Click Rest to fill in what is left, for example 5 in Cash and the rest on Card.</li>
+<li>For card or mobile money, take the payment on your own terminal or phone first. The system records it but doesn't charge the card.</li>
+<li>Click Finish sale.</li></ol>
+<h3>Hold a sale</h3><p>If a customer steps away, click Hold and serve the next person. Click Held sales, then Open, to bring the cart back. Holding does not reserve the stock.</p>
+<figure class="s"><img src="img/held.jpg" alt="Held sales"></figure>
+<h3>Keyboard shortcuts</h3>
+<table><tr><td><kbd>F2</kbd></td><td>Go to the search box</td></tr><tr><td><kbd>F4</kbd></td><td>Take payment</td></tr><tr><td><kbd>F8</kbd></td><td>Hold the sale</td></tr></table>
+
+<h2 id="c9">Sell a prescription medicine</h2>
+<p>Medicines marked <strong>Rx</strong> need prescription details. The extra boxes appear by themselves when you take payment.</p>
+<figure class="m"><img src="img/rx.jpg" alt="Payment with prescription details"></figure>
+<ol><li>Enter the patient's name, the prescriber and the prescription number if there is one.</li>
+<li>If you are a cashier, the pharmacist checks the prescription and types their own username and password.</li>
+<li>Take the payment as usual.</li></ol>
+<p>The approving pharmacist's name is saved with the sale and printed on the receipt. To see them all, open Reports and click Prescriptions.</p>
+<div class="note"><p>Pharmacists should never give their password to a cashier. Their signature says they checked the medicine themselves.</p></div>
+
+<h2 id="c10">Receipts and transaction IDs</h2>
+<p>When a sale finishes, click Print receipt, or Next sale to carry on without printing. To print one again later, open Sales, click the transaction ID and click Print receipt.</p>
+<figure><div class="pair"><img src="img/r-sale.jpg" alt="Sales receipt"><img src="img/r-refund.jpg" alt="Refund receipt"></div><figcaption>A sales receipt with one item refunded, and the refund's own receipt.</figcaption></figure>
+<h3>Reading a transaction ID</h3>
+<table><tr><th>Part</th><th>In TXN-20261222-000045-83</th></tr><tr><td>TXN</td><td>A sale. Refunds start with RFD.</td></tr><tr><td>20261222</td><td>The date: 22 December 2026</td></tr><tr><td>000045</td><td>The running number</td></tr><tr><td>83</td><td>Check digits. They catch a mistyped ID.</td></tr></table>
+<h3>Find an old sale</h3><p>Open Sales and scan the barcode on the receipt into the search box, then press Enter if your scanner doesn't. You can also type the ID, or a customer or patient name within the dates shown.</p>
+<figure><img src="img/sales.jpg" alt="Sales page"></figure>
+<h3>Print neatly</h3><p>In the browser's print window, choose your receipt printer, set the paper to 80 mm, and turn off headers and footers.</p>
+
+<h2 id="c11">Refund a sale</h2>
+<p>A pharmacist or administrator does this, with their own cash drawer open.</p>
+<ol><li>Open Sales and find the sale. Click its transaction ID.</li>
+<li>Under Refund items, type how many of each item came back. For the whole sale, skip this and use Refund everything left in step 5.</li>
+<li>Untick Back to stock for anything opened or damaged.</li>
+<li>Choose how you are giving the money back, and type the reason.</li>
+<li>Click Refund these quantities, or Refund everything left.</li>
+<li>Click Print beside the refund and ask the customer to sign the slip.</li></ol>
+<figure><img src="img/refund.jpg" alt="Refund form"></figure>
+<h3>What the system does</h3>
+<ul><li>Puts each item back into the batch it was sold from, if Back to stock is ticked.</li><li>Takes the money off your drawer, today's sales and the profit report.</li><li>Gives back exactly what was paid, with any discount and tax worked out for you.</li></ul>
+<div class="note w"><p><strong>A refund can't be undone.</strong> Check whether local rules let you resell a returned medicine before you put it back in stock. For card and mobile refunds, return the money on your own terminal too.</p></div>
+<p>If the system says your drawer doesn't hold enough cash, refund by another method or from a drawer that has it.</p>
+
+<h2 id="c12">Close the day</h2>
+<figure><img src="img/close.jpg" alt="Closing the cash drawer"></figure>
+<ol><li>Open Cash drawer.</li><li>Count the cash and type the amount in Cash you counted.</li><li>Add a note if something needs explaining.</li><li>Click Close drawer.</li></ol>
+<p>The system tells you whether the cash matches, is short or is over. Differences stay in the drawer history with the person's name. After closing, you need to open a new drawer to sell again.</p>
+
+<h2 id="c13">Look after your stock</h2>
+<h3>Start with the dashboard</h3>
+<figure><img src="img/dashboard.jpg" alt="Dashboard"><figcaption>Reorder lists medicines running low. Expiring first lists batches to deal with now.</figcaption></figure>
+<h3>Correct a count</h3>
+<ol><li>Open Stock and expiry and find the batch.</li><li>Click Correct at the end of its row.</li><li>Type the quantity you counted and the reason, then click Set quantity.</li></ol>
+<figure><img src="img/stock.jpg" alt="Correcting a batch"></figure>
+<h3>Remove expired stock</h3>
+<ol><li>Set Show to Expired and click Show.</li><li>Take the packs off the shelf.</li><li>Click Correct, type "Expired" as the reason and click Write off all.</li></ol>
+<p>The loss appears in Reports under Stock losses. Every change to a medicine's stock is also listed at the bottom of its own page, with the time and the person.</p>
+
+<h2 id="c14">Read your reports</h2>
+<figure><img src="img/reports.jpg" alt="Reports page"></figure>
+<p>Choose the dates and click Show, then pick a report. Export CSV saves it as a file you can open in Excel.</p>
+<table><tr><th>Report</th><th>What it answers</th></tr>
+<tr><td>By day</td><td>How much did we sell and earn each day?</td></tr><tr><td>By medicine</td><td>Which medicines bring in the most?</td></tr><tr><td>By staff</td><td>How much did each person sell?</td></tr><tr><td>By payment</td><td>How much came in as cash, card and mobile money?</td></tr><tr><td>Prescriptions</td><td>Which prescription medicines went to whom, and who approved them?</td></tr><tr><td>Refunds</td><td>What was refunded, why and by whom?</td></tr><tr><td>Stock losses</td><td>What was written off or corrected?</td></tr></table>
+<p><strong>Net sales</strong> is what you kept after discounts and refunds, before tax. <strong>Gross profit</strong> is net sales minus what the medicines cost you. Rent, wages and other bills are not included.</p>
+
+<h2 id="c15">Backups and problems</h2>
+<h3>Back up every day</h3>
+<ol><li>Open <code>http://localhost/phpmyadmin</code> and click <code>pharmacy_pos</code> on the left.</li><li>Click Export, keep the Quick and SQL options, and save the file.</li><li>Copy the file and the <code>pharmacy-pos\uploads</code> folder to a USB drive or another computer.</li></ol>
+<p>To restore on a new computer, install the system as in chapter 2 but don't import its database files. In phpMyAdmin, create an empty database called <code>pharmacy_pos</code>, click it, and import your backup. Copy the <code>uploads</code> folder back too. Practise this once before you need it.</p>
+<div class="note"><p>The backup holds customer and prescription records. Keep it somewhere locked.</p></div>
+<h3>If something goes wrong</h3>
+<table><tr><th style="width:36%">What you see</th><th>What to do</th></tr>
+<tr><td>The page doesn't open</td><td>Start Apache in the XAMPP Control Panel.</td></tr>
+<tr><td>"Cannot reach the database"</td><td>Start MySQL in XAMPP, and check that you imported <code>pharmacy_pos.sql</code>.</td></tr>
+<tr><td>"Too many failed attempts"</td><td>Wait 15 minutes, then try again.</td></tr>
+<tr><td>A medicine says "Out of stock"</td><td>Record its delivery under Purchases. If it is there, check whether the batch has expired.</td></tr>
+<tr><td>"A price changed while this sale was open"</td><td>The till has loaded the new price. Tell the customer the new total and finish the sale.</td></tr>
+<tr><td>"The uploads folder is not writable"</td><td>Give the web server permission to write to <code>pharmacy-pos\uploads</code>.</td></tr>
+<tr><td>Sales show the wrong time</td><td>Set your time zone, as in chapter 2.</td></tr></table>
+<h3 style="break-before:page">The administrator password is lost</h3>
+<p>In phpMyAdmin, click <code>pharmacy_pos</code>, then SQL. Paste this and run it:</p>
+<pre>UPDATE users SET password_hash='$2y$10$ITHH/m5DI1RcHiciahzbjejG4R2AfV0reQnMbVMhfbT65gLoSly7y', must_change_password=1 WHERE username='admin';</pre>
+<p>Sign in as <code>admin</code> with <code>admin123</code> and choose a new password at once. Anyone who can open phpMyAdmin can do this, so protect that computer.</p>
+<h3>What the system doesn't do</h3>
+<p>It has no insurance claims and no controlled-drug register. It doesn't check allergies or drug interactions, and it doesn't charge cards. Ask your regulator what records you must keep separately.</p>
+
+<h2 id="c16">Daily checklist</h2>
+<p>Print this page and keep it by the till.</p>
+<h3>Opening</h3><ul class="box"><li>Start Apache and MySQL in XAMPP</li><li>Sign in with your own account</li><li>Count the float and open your cash drawer</li><li>Check the dashboard for low and expiring stock</li></ul>
+<h3>During the day</h3><ul class="box"><li>Record each delivery before it goes on the shelf</li><li>Ask about allergies, and read the red box when it shows</li><li>Give a receipt with every sale</li><li>Sign out when you leave the till</li></ul>
+<h3>Closing</h3><ul class="box"><li>Finish or delete held sales</li><li>Count the cash and close every open drawer</li><li>Take expired packs off the shelf and write them off</li><li>Export a backup and store it away from this computer</li></ul>
+<script>
+const heads=[...document.querySelectorAll('h2[id]')];
+heads.forEach((h,i)=>{const li=document.createElement('li');li.innerHTML=`<a href="#${h.id}"><i>${i+1}</i>${h.textContent}<span data-p="${h.id}"></span></a>`;toc.append(li);h.insertAdjacentHTML('afterbegin',`<b>Chapter ${i+1}</b>`)});
+</script></body></html>

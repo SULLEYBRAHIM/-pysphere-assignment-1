@@ -1,5 +1,7 @@
 # Pharmacy POS
 
+Staff guide with screenshots: `docs/Pharmacy-POS-Manual.pdf`, also linked from the menu as "User manual".
+
 A point-of-sale system for a pharmacy or drug store. Plain HTML, CSS, JavaScript, PHP and MySQL: no framework, no build step, and nothing loaded from the internet, so it runs on a shop PC that is offline.
 
 ## Install with XAMPP

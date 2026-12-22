@@ -5,7 +5,7 @@
 function med_image(array $m): string
 {
     if (($m['image'] ?? '') !== '') return 'uploads/' . $m['image'];
-    $v = substr(md5(implode('|', [$m['name'], $m['strength'], $m['form'], $m['unit'], $m['category_id'] ?? ''])), 0, 8);
+    $v = substr(md5(implode('|', [2, $m['name'], $m['strength'], $m['form'], $m['unit'], $m['category_id'] ?? ''])), 0, 8);
     return 'image.php?id=' . (int)$m['id'] . '&v=' . $v; // changes when the drawing would
 }
 
@@ -96,7 +96,10 @@ function med_svg(array $m): string
         $out = '';
         foreach ($lines as $i => $l) $out .= '<text x="' . $x . '" y="' . round($y + $i * $size * 1.12, 1) . '" font-size="' . round($size, 1) . '" font-weight="700" fill="' . $fill . '" text-anchor="middle">' . e($l) . '</text>';
         $sub = $m['strength'];
-        if ($sub !== '') $out .= '<text x="' . $x . '" y="' . round($y + count($lines) * $size * 1.12 + 2, 1) . '" font-size="' . round(min(13, $w / (0.6 * mb_strlen($sub))), 1) . '" fill="' . $fill . '" text-anchor="middle">' . e($sub) . '</text>';
+        if ($sub !== '') {
+            $small = min(13, $w / (0.6 * mb_strlen($sub)));
+            $out .= '<text x="' . $x . '" y="' . round($y + (count($lines) - 1) * $size * 1.12 + $small * 1.25 + 1, 1) . '" font-size="' . round($small, 1) . '" fill="' . $fill . '" text-anchor="middle">' . e($sub) . '</text>';
+        }
         return $out;
     };
     $cross = fn($x, $y, $f) => "<path d=\"M$x {$y}h6v6h6v6h-6v6h-6v-6h-6v-6h6z\" fill=\"$f\"/>";

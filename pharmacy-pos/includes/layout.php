@@ -52,6 +52,7 @@ function page_header(string $title, string $actions = '', string $bodyClass = ''
   </nav>
   <div class="who">
     <a href="profile.php"><strong><?= e($u['full_name']) ?></strong><br><small><?= e(ROLES[$u['role']]) ?></small></a>
+    <p><a class="help" href="docs/Pharmacy-POS-Manual.pdf" target="_blank" rel="noopener">User manual</a></p>
     <form method="post" action="logout.php"><?= csrf_field() ?><button class="link">Sign out</button></form>
   </div>
 </aside>
