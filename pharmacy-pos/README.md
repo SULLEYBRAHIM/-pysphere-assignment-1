@@ -20,10 +20,6 @@ Needs PHP 8.0 or newer with `pdo_mysql` and `mbstring`, and MySQL 8 or MariaDB 1
 | `pharmacist` | `pharma123` | Pharmacist | `demo_data.sql` |
 | `cashier` | `cashier123` | Cashier | `demo_data.sql` |
 
-## Upgrading
-
-If you imported `pharmacy_pos.sql` before pictures and transaction IDs existed, export a backup and then import `database/upgrade_2.sql` once. It keeps your data and gives old sales their IDs.
-
 ## Pictures
 
 Add a photo on a medicine's page (JPG, PNG or WebP). Until then the system draws a labelled box, bottle, tube or sachet from the medicine's name and form. Photos go in `uploads/`, so back that folder up with the database, and make sure the web server can write to it. With PHP's `gd` extension on, photos are shrunk to 600 px and phone photos turned upright; in XAMPP, remove the `;` before `extension=gd` in `php.ini`.

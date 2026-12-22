@@ -1,0 +1,18 @@
+PHARMACY POS: INSTALL WITH XAMPP
+
+1. Copy this whole "pharmacy-pos" folder into C:\xampp\htdocs\
+2. Open the XAMPP Control Panel. Start Apache and MySQL.
+3. Open http://localhost/phpmyadmin and click Import.
+   Choose database\pharmacy_pos.sql and run the import.
+4. Optional, to practise with sample medicines: import
+   database\demo_data.sql the same way, after step 3.
+   Leave this out for your real shop.
+5. Open http://localhost/pharmacy-pos/
+   Username: admin    Password: admin123
+   You choose your own password straight away.
+
+Sample logins (only if you did step 4):
+   pharmacist / pharma123
+   cashier    / cashier123
+
+README.md explains photos, receipts, roles and backups.

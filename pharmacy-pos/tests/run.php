@@ -148,15 +148,6 @@ ok('refund ID', txn_valid((string)val('SELECT refund_no FROM sale_returns WHERE 
 $missed = 0;
 for ($i = 0; $i < strlen($t); $i++) if (ctype_digit($t[$i])) for ($d = 0; $d < 10; $d++) if ((string)$d !== $t[$i] && txn_valid(substr_replace($t, (string)$d, $i, 1))) $missed++;
 same('every single-digit typo is caught', 0, $missed);
-// The upgrade script must number old rows exactly as PHP does.
-$had = rows('SELECT id, txn_no FROM sales ORDER BY id');
-$hadR = rows('SELECT id, refund_no FROM sale_returns ORDER BY id');
-foreach (['ALTER TABLE medicines DROP COLUMN image', 'ALTER TABLE sales DROP COLUMN txn_no', 'ALTER TABLE sale_returns DROP COLUMN refund_no', "DELETE FROM settings WHERE name IN ('tax_id','logo','return_policy')"] as $q) run($q);
-$st = $root->query(str_replace('`pharmacy_pos`', "`{$c['db_name']}`", file_get_contents(__DIR__ . '/../database/upgrade_2.sql')));
-while ($st->nextRowset());
-same('upgrade gives the same sale IDs', $had, rows('SELECT id, txn_no FROM sales ORDER BY id'));
-same('upgrade gives the same refund IDs', $hadR, rows('SELECT id, refund_no FROM sale_returns ORDER BY id'));
-
 // Drawer: 50 float plus everything the cashier sold for cash
 $want = 5000 + cents(val("SELECT SUM(p.amount) FROM sale_payments p JOIN sales s ON s.id=p.sale_id WHERE s.shift_id=? AND p.method='cash'", [$shift]));
 same('drawer', $want, shift_totals(row('SELECT * FROM shifts WHERE id=?', [$shift]))['expected']);

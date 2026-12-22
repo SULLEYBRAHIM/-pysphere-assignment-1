@@ -93,7 +93,7 @@ function med_label(array $m): string
 /**
  * Transaction ID: TXN-20261222-000017-42. Date, running number, then two check
  * digits (ISO 7064 mod 97), so a mistyped ID is caught instead of finding
- * someone else's receipt. upgrade_2.sql has the same formula.
+ * someone else's receipt.
  */
 function txn_no(string $prefix, int $id, string $createdAt): string
 {
